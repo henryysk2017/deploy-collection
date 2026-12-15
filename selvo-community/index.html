@@ -382,8 +382,7 @@ function viewList() {
       <div class="card list" id="list">${listItems()}</div>
       <div class="side">
         <div class="card"><h3>이번 주 베스트</h3>
-          ${best.map((p, i) => `<div class="best" onclick="location.hash='#/post/${p.id}'"><i>${i + 1}</i><span>${esc(p.title)}</span></div>`).join('')}
-          <div class="small" style="margin-top:8px">매주 월요일 운영팀이 선정합니다</div></div>
+          ${best.map((p, i) => `<div class="best" onclick="location.hash='#/post/${p.id}'"><i>${i + 1}</i><span>${esc(p.title)}</span></div>`).join('')}</div>
         <div class="card"><h3>내 활동</h3>
           <div class="stat"><span>내가 쓴 글</span><b>${mine}</b></div>
           <div class="stat"><span>내가 쓴 댓글</span><b>${myC}</b></div>
