@@ -173,7 +173,7 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 .up-add b { font-size: 22px; font-weight: 400; }
 .rule-h { font-size: 12px; font-weight: 700; color: #6b7280; margin-bottom: 6px; }
 .rule { display: flex; gap: 10px; align-items: center; font-size: 13.5px; color: #374151; padding: 5px 0; }
-.rule .hotlbl { width: 62px; flex: none; font-size: 13px; }
+.rule .hotlbl { width: 84px; flex: none; font-size: 13px; }
 .topb { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: #8a5a00; background: #fff6dc; border: 1px solid #e9c46a; border-radius: 4px; padding: 0 6px; line-height: 17px; white-space: nowrap; cursor: help; }
 .medal { display: inline-flex; vertical-align: -3px; cursor: help; }
 .medal svg { width: 17px; height: 19px; }
@@ -187,7 +187,7 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 .frow .k { width: 150px; flex: none; font-weight: 700; font-size: 14px; padding-top: 7px; }
 .frow .v { flex: 1; }
 .tier { font-size: 11px; color: #15803d; border: 1px solid #16a34a; border-radius: 4px; padding: 0 6px; font-weight: 700; white-space: nowrap; }
-.hotlbl { color: #c2410c; font-weight: 700; }
+.hotlbl { white-space: nowrap;  color: #c2410c; font-weight: 700; }
 .vchk { font-size: 13px; color: #4b5563; display: flex; gap: 5px; align-items: center; cursor: pointer; white-space: nowrap; }
 .vchk input { accent-color: #16a34a; }
 .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 11px 18px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
@@ -400,8 +400,7 @@ function viewList() {
         <div class="card"><h3>이렇게 운영됩니다</h3>
           <div class="rule-h">인기 표시</div>
           <div class="rule"><span class="hotlbl">🔥 인기글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 글</span></div>
-          <div class="rule"><span class="hotlbl">인기 댓글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 댓글</span></div>
-          <div class="small" style="margin-top:6px">${POP_DAYS}일 지난 인기글은 모아보기로 옮겨집니다</div>
+          <div class="rule"><span class="hotlbl">🔥 인기 댓글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 댓글</span></div>
           <div class="rule-h" style="margin-top:14px">셀러 표시</div>
           <div class="rule">${topBadge(true)}<span>월 매출 1,500만 원 이상</span></div>
           <div class="small" style="margin-top:6px">eBay 연동 매출로 매달 1일 갱신됩니다</div>
@@ -675,7 +674,7 @@ function viewMe(tab) {
     : `<div class="empty">아직 쓴 글이 없습니다<br><button class="btn main" style="margin-top:12px" onclick="goWrite()">첫 글 쓰기</button></div>`;
   if (tab === 'comments') rows = myCs.length ? myCs.map(c => { const p = S.posts.find(x => x.id === c.postId); const pd = !p || p.deleted; return `<div class="mrow">
       <div class="body" onclick="${pd ? '' : `location.hash='#/post/${c.postId}'`}"><div class="t" style="font-weight:400; font-size:14px">${esc(c.body)}</div>
-      <div class="meta"><span>${pd ? '삭제된 글' : '원글: ' + esc(p.title)}</span><span>${ago(c.at)}</span><span>👍 ${c.likes.length}</span>${hot(c.likes.length) ? '<span class="hotlbl">인기 댓글</span>' : ''}${c.reports.length >= REPORT_LIMIT ? '<span style="color:#e03131">신고로 숨김 처리됨</span>' : ''}</div></div>
+      <div class="meta"><span>${pd ? '삭제된 글' : '원글: ' + esc(p.title)}</span><span>${ago(c.at)}</span><span>👍 ${c.likes.length}</span>${hot(c.likes.length) ? '<span class="hotlbl">🔥 인기 댓글</span>' : ''}${c.reports.length >= REPORT_LIMIT ? '<span style="color:#e03131">신고로 숨김 처리됨</span>' : ''}</div></div>
       <div class="ops"><button class="btn sm danger" onclick="delC(${c.id})">삭제</button></div></div>`; }).join('')
     : '<div class="empty">아직 쓴 댓글이 없습니다</div>';
   if (tab === 'liked') rows = liked.length ? liked.map(p => `<div class="mrow"><div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
