@@ -451,7 +451,7 @@ function viewPost(id) {
     <div class="card cmts">
       <h3>댓글 ${cmtCount(id)}</h3>
       ${commentInput('root')}
-      ${top.map(c => `<div class="picked"><div class="lbl">인기 댓글 · 좋아요 ${LIKE_GOAL}개 이상</div>${commentBlock(c, p)}</div>`).join('')}
+      ${top.map(c => `<div class="picked"><div class="lbl">🔥 인기 댓글</div>${commentBlock(c, p)}</div>`).join('')}
       ${others.map(c => commentBlock(c, p)).join('')}
     </div>
   </div></div>`;
