@@ -405,7 +405,7 @@ function listItems() {
   let ps = S.posts.filter(p => !p.deleted && !postHidden(p));
   if (LV.tag === POPULAR) ps = ps.filter(isPop);
   else if (LV.tag === NOTICE) ps = ps.filter(p => p.tag === NOTICE);
-  else { ps = ps.filter(p => p.tag !== NOTICE && !graduated(p)); if (LV.tag !== '전체') ps = ps.filter(p => p.tag === LV.tag); }
+  else { ps = ps.filter(p => p.tag !== NOTICE); if (LV.tag !== '전체') ps = ps.filter(p => p.tag === LV.tag); }
   if (LV.cert && LV.tag !== NOTICE) ps = ps.filter(p => tierOf(p.author));
   if (LV.q.trim()) { const q = LV.q.trim(); ps = ps.filter(p => p.title.includes(q) || p.body.includes(q)); }
   ps.sort(LV.tag === NOTICE ? sorter('new') : LV.tag === POPULAR && LV.sort === 'new' ? (a, b) => popAt(b) - popAt(a) : sorter(LV.sort));
