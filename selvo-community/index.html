@@ -66,6 +66,9 @@ a { color: inherit; text-decoration: none; cursor: pointer; }
 .body .p { font-size: 13px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta { font-size: 12px; color: #9ca3af; margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; }
 .meta .nick { color: #4b5563; }
+.ulink { cursor: pointer; }
+.ulink:hover { text-decoration: underline; }
+.uprof-note { font-size: 12px; color: #9ca3af; margin-top: 6px; }
 .done { color: #15803d; font-weight: 700; }
 .pinned { background: #fafbfc; }
 .empty { padding: 40px; text-align: center; color: #9ca3af; }
@@ -228,7 +231,7 @@ const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
 const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
 function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
-const KEY = 'selvo-community-proto-v13';
+const KEY = 'selvo-community-proto-v14';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -287,6 +290,8 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return tru
 function resetAll() { S = seed(); save(); location.hash = '#/'; render(); toast('처음 상태로 되돌렸습니다'); }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function ulink(id, inner) { return `<span class="ulink" onclick="event.stopPropagation(); goUser('${id}')">${inner}</span>`; }
+function goUser(id) { location.hash = id === ME ? '#/me' : '#/u/' + id; }
 function nick(id) { return id === ME ? S.me.nick : (S.users[id] ? S.users[id].nick : '알 수 없음'); }
 function staffBadge(id) { return S.users[id] && S.users[id].staff ? '<span class="badge" style="border-color:#16a34a; color:#15803d">운영팀</span>' : ''; }
 function joined(id) { return id === ME ? S.me.joined : (S.users[id] ? S.users[id].joined : ''); }
@@ -330,6 +335,7 @@ function render() {
   else if ((m = h.match(/^#\/edit\/(\d+)/))) app.innerHTML = viewWrite(+m[1]);
   else if (h.startsWith('#/write')) app.innerHTML = viewWrite();
   else if ((m = h.match(/^#\/me(?:\/(\w+))?/))) app.innerHTML = viewMe(m[1] || 'posts');
+  else if ((m = h.match(/^#\/u\/(\w+)(?:\/(\w+))?/))) app.innerHTML = viewUser(m[1], m[2] || 'posts');
   else app.innerHTML = viewList();
   document.getElementById('m-comm').classList.add('on');
   afterRender();
@@ -345,7 +351,7 @@ function postRow(p) {
     <div class="vote"><span class="n">${p.likes.length}</span>좋아요</div>
     <div class="body"><span class="tag" ${p.tag === NOTICE ? 'style="color:#15803d"' : ''}>${esc(p.tag)}</span>
       <div class="t">${esc(p.title)}</div><div class="p">${esc(p.body.replace(/\n/g, ' '))}</div>
-      <div class="meta"><span class="nick">${esc(nick(p.author))}</span>${staffBadge(p.author)}${tierBadge(p.author)}<span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${(p.images || []).length ? `<span>🖼 ${p.images.length}</span>` : ''}${hot(p.likes.length) && p.tag !== NOTICE ? (LV.tag === POPULAR ? `<span class="hotlbl">🔥 ${ago(popAt(p))} 인기글 달성</span>` : '<span class="hotlbl">🔥 인기글</span>') : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
+      <div class="meta"><span class="nick">${ulink(p.author, esc(nick(p.author)))}</span>${staffBadge(p.author)}${tierBadge(p.author)}<span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${(p.images || []).length ? `<span>🖼 ${p.images.length}</span>` : ''}${hot(p.likes.length) && p.tag !== NOTICE ? (LV.tag === POPULAR ? `<span class="hotlbl">🔥 ${ago(popAt(p))} 인기글 달성</span>` : '<span class="hotlbl">🔥 인기글</span>') : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
     </div>${(p.images || []).length ? `<div class="thumbwrap"><img class="thumb" src="${p.images[0]}" alt="">${p.images.length > 1 ? `<span class="cnt2">+${p.images.length - 1}</span>` : ''}</div>` : ''}</div>`;
 }
 function sorter(mode) {
@@ -431,7 +437,7 @@ function viewPost(id) {
     <div class="card post">
       <span class="tag">${esc(p.tag)}</span>
       <h1>${esc(p.title)}</h1>
-      <div class="who"><b>${esc(nick(p.author))}</b>${staffBadge(p.author)}${tierBadge(p.author)}${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span></div>
+      <div class="who"><b>${ulink(p.author, esc(nick(p.author)))}</b>${staffBadge(p.author)}${tierBadge(p.author)}${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span></div>
       <div class="text">${esc(p.body)}</div>
       ${(p.images || []).length ? `<div class="gallery">${p.images.map(src => `<img src="${src}" alt="" onclick="zoom(this.src)">`).join('')}</div>` : ''}
       <div class="acts">
@@ -467,7 +473,7 @@ function commentBlock(c, p) {
   const mine = c.author === ME;
   const replies = S.comments.filter(r => r.parent === c.id && !r.deleted).sort((a, b) => a.at - b.at);
   const body = hidden ? `<div class="hidden">신고가 접수되어 운영팀이 확인 중인 댓글입니다.</div>` : `
-    <div class="h"><b>${esc(nick(c.author))}</b>${tierBadge(c.author)}${joined(c.author) ? `<span class="badge">${joined(c.author)}</span>` : ''}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span></div>
+    <div class="h"><b>${ulink(c.author, esc(nick(c.author)))}</b>${tierBadge(c.author)}${joined(c.author) ? `<span class="badge">${joined(c.author)}</span>` : ''}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span></div>
     ${editC === c.id ? editBox(c) : `<div class="t">${esc(c.body)}</div>`}
     <div class="f">
       <button class="${c.likes.includes(ME) ? 'on' : ''}" onclick="likeC(${c.id})">👍 ${c.likes.length}</button>
@@ -485,7 +491,7 @@ function replyBlock(r, p) {
   const mine = r.author === ME;
   if (hidden) return `<div class="c reply"><div class="hidden">신고가 접수되어 운영팀이 확인 중인 댓글입니다.</div></div>`;
   return `<div class="c reply">
-    <div class="h"><b>${esc(nick(r.author))}</b>${tierBadge(r.author)}${r.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(r.at)}</span></div>
+    <div class="h"><b>${ulink(r.author, esc(nick(r.author)))}</b>${tierBadge(r.author)}${r.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(r.at)}</span></div>
     ${editC === r.id ? editBox(r) : `<div class="t">${esc(r.body)}</div>`}
     <div class="f"><button class="${r.likes.includes(ME) ? 'on' : ''}" onclick="likeC(${r.id})">👍 ${r.likes.length}</button>
       ${mine ? `<button onclick="startEditC(${r.id})">수정</button><button onclick="delC(${r.id})">삭제</button>` : `<button onclick="toggleMenu(${r.id})">신고</button>`}
@@ -678,7 +684,7 @@ function viewMe(tab) {
       <div class="ops"><button class="btn sm danger" onclick="delC(${c.id})">삭제</button></div></div>`; }).join('')
     : '<div class="empty">아직 쓴 댓글이 없습니다</div>';
   if (tab === 'liked') rows = liked.length ? liked.map(p => `<div class="mrow"><div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
-      <div class="meta"><span class="nick">${esc(nick(p.author))}</span><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span></div></div></div>`).join('')
+      <div class="meta"><span class="nick">${ulink(p.author, esc(nick(p.author)))}</span><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span></div></div></div>`).join('')
     : '<div class="empty">좋아요 누른 글이 없습니다</div>';
   return `<div class="page"><div class="col">
     <a class="back" href="#/">← 커뮤니티로</a>
@@ -703,6 +709,46 @@ function viewMe(tab) {
       ${rows}
     </div>
     <div class="small" style="margin-top:14px">시안용: <a class="link" style="font-size:12px" onclick="S.me.restrictedUntil=now()+7*D; save(); toast('7일 제한 상태로 바꿨습니다. 글쓰기를 눌러 보세요')">제재 상태 미리 보기</a></div>
+  </div></div>`;
+}
+let US = 'new';
+function setUserSort(k) { US = k; render(); }
+function viewUser(id, tab) {
+  if (id === ME) { location.hash = '#/me'; return ''; }
+  const u = S.users[id]; if (!u) return '<div class="page"><div class="empty">없는 사용자입니다</div></div>';
+  const posts = S.posts.filter(p => p.author === id && !p.deleted && !postHidden(p)).sort(sorter(US));
+  const cs = S.comments.filter(c => c.author === id && !c.deleted && c.reports.length < REPORT_LIMIT && S.posts.some(p => p.id === c.postId && !p.deleted))
+    .sort(US === 'like' ? (a, b) => b.likes.length - a.likes.length || b.at - a.at : (a, b) => b.at - a.at);
+  const hotCnt = posts.filter(p => p.tag !== NOTICE && hot(p.likes.length)).length + cs.filter(c => hot(c.likes.length)).length;
+  let rows = '';
+  if (tab === 'posts') rows = posts.length ? posts.map(p => `<div class="mrow">
+      <div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
+      <div class="meta"><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span>${hot(p.likes.length) && p.tag !== NOTICE ? '<span class="hotlbl">🔥 인기글</span>' : ''}</div></div>
+      ${(p.images || []).length ? `<img class="thumb" src="${p.images[0]}" alt="" onclick="location.hash='#/post/${p.id}'" style="cursor:pointer">` : ''}</div>`).join('')
+    : '<div class="empty">아직 쓴 글이 없습니다</div>';
+  if (tab === 'comments') rows = cs.length ? cs.map(c => { const p = S.posts.find(x => x.id === c.postId); return `<div class="mrow">
+      <div class="body" onclick="location.hash='#/post/${c.postId}'"><div class="t" style="font-weight:400; font-size:14px">${esc(c.body)}</div>
+      <div class="meta"><span>원글: ${esc(p.title)}</span><span>${ago(c.at)}</span><span>👍 ${c.likes.length}</span>${hot(c.likes.length) ? '<span class="hotlbl">🔥 인기 댓글</span>' : ''}</div></div></div>`; }).join('')
+    : '<div class="empty">아직 쓴 댓글이 없습니다</div>';
+  const sb = tab === 'comments' ? sortBar(US === 'cmt' ? 'new' : US, 'setUserSort').replace(/ · <button[^>]*>댓글순<\/button>/, '') : sortBar(US, 'setUserSort');
+  return `<div class="page"><div class="col">
+    <a class="back" href="#/" onclick="if (history.length > 1) { history.back(); return false; }">← 돌아가기</a>
+    <div class="card mytop" style="margin-top:14px">
+      <div class="avatar">${esc(u.nick.slice(0, 1))}</div>
+      <div class="prof">
+        <div class="nm">${esc(u.nick)} ${staffBadge(id)}${tierBadge(id)}</div>
+        <div class="small" style="margin-top:6px">${u.joined || '셀보 운영팀'}</div>
+      </div>
+      <div class="nums"><div><b>${posts.length}</b><span>쓴 글</span></div><div><b>${cs.length}</b><span>댓글</span></div><div><b>${hotCnt}</b><span>🔥 인기글·인기 댓글</span></div></div>
+    </div>
+    <div class="card">
+      <div class="mytabs">
+        <a class="mytab ${tab === 'posts' ? 'on' : ''}" href="#/u/${id}/posts">쓴 글 ${posts.length}</a>
+        <a class="mytab ${tab === 'comments' ? 'on' : ''}" href="#/u/${id}/comments">쓴 댓글 ${cs.length}</a>
+        <div style="margin-left:auto; align-self:center">${sb}</div>
+      </div>
+      ${rows}
+    </div>
   </div></div>`;
 }
 function viewMyPage() {
