@@ -283,7 +283,7 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 function nick(id) { return id === ME ? S.me.nick : (S.users[id] ? S.users[id].nick : '알 수 없음'); }
 function staffBadge(id) { return S.users[id] && S.users[id].staff ? '<span class="badge" style="border-color:#16a34a; color:#15803d">운영팀</span>' : ''; }
 function joined(id) { return id === ME ? S.me.joined : (S.users[id] ? S.users[id].joined : ''); }
-function tierOf(id) { if (id === ME) return S.me.showMedal ? S.me.medal : null; return (S.users[id] && S.users[id].medal) || null; }
+function tierOf(id) { if (id === ME) return S.me.medal || null; return (S.users[id] && S.users[id].medal) || null; }
 function tierBadge(id) { return tierOf(id) ? `<span title="${TOP_TEXT}">${topBadge()}</span>` : ''; }
 function hot(n) { return n >= LIKE_GOAL; }
 function ago(at) {
@@ -679,7 +679,6 @@ function viewMe(tab) {
           <div class="ferr" id="nkerr"></div><div class="small">처음에는 가입 이메일의 @ 앞부분이 들어가 있습니다. 2~12자, 다른 셀러와 겹치지 않게 정해 주세요</div>`
           : `<div class="nm">${esc(S.me.nick)} ${tierBadge(ME)} <button class="btn sm" id="nkbtn" onclick="nickEditing=true; render()">닉네임 변경</button></div>`}
         <div class="small" style="margin-top:6px">${S.me.joined} · 커뮤니티에서는 닉네임만 보입니다</div>
-        ${S.me.medal ? `<label class="vchk" id="medaltg" style="margin-top:8px; font-size:12.5px"><input type="checkbox" ${S.me.showMedal ? 'checked' : ''} onchange="S.me.showMedal=this.checked; save(); render(); toast(this.checked ? '탑셀러 메달을 표시합니다' : '탑셀러 메달을 숨깁니다')">이번 달 탑셀러입니다 · 닉네임 옆에 메달 표시</label>` : ''}
       </div>
       <div class="nums"><div><b>${myPosts.length}</b><span>쓴 글</span></div><div><b>${myCs.length}</b><span>댓글</span></div><div><b>${likesGot}</b><span>받은 좋아요</span></div><div><b>${hotCnt}</b><span>좋아요 ${LIKE_GOAL}개 달성</span></div></div>
     </div>
