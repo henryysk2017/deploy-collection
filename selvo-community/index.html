@@ -361,7 +361,7 @@ function postRow(p) {
     <div class="vote"><span class="n">${p.likes.length}</span>좋아요</div>
     <div class="body"><span class="tag" ${p.tag === NOTICE ? 'style="color:#15803d"' : ''}>${esc(p.tag)}</span>
       <div class="t">${esc(p.title)}</div><div class="p">${esc(p.body.replace(/\n/g, ' '))}</div>
-      <div class="meta"><span class="nick">${ulink(p.author, esc(nick(p.author)))}</span>${staffBadge(p.author)}${tierBadge(p.author)}<span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${(p.images || []).length ? `<span>🖼 ${p.images.length}</span>` : ''}${hotPost(p) ? (LV.tag === POPULAR ? `<span class="hotlbl">🔥 ${ago(popAt(p))} 인기글 달성</span>` : '<span class="hotlbl">🔥 인기글</span>') : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
+      <div class="meta"><span class="nick">${ulink(p.author, esc(nick(p.author)))}</span>${staffBadge(p.author)}${tierBadge(p.author)}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span><span>💬 ${cmtCount(p.id)}</span>${(p.images || []).length ? `<span>🖼 ${p.images.length}</span>` : ''}${hotPost(p) ? (LV.tag === POPULAR ? `<span class="hotlbl">🔥 ${ago(popAt(p))} 인기글 달성</span>` : '<span class="hotlbl">🔥 인기글</span>') : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
     </div>${(p.images || []).length ? `<div class="thumbwrap"><img class="thumb" src="${p.images[0]}" alt="">${p.images.length > 1 ? `<span class="cnt2">+${p.images.length - 1}</span>` : ''}</div>` : ''}</div>`;
 }
 function sorter(mode) {
@@ -694,7 +694,7 @@ function viewMe(tab) {
       <div class="ops"><button class="btn sm danger" onclick="delC(${c.id})">삭제</button></div></div>`; }).join('')
     : '<div class="empty">아직 쓴 댓글이 없습니다</div>';
   if (tab === 'liked') rows = liked.length ? liked.map(p => `<div class="mrow"><div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
-      <div class="meta"><span class="nick">${ulink(p.author, esc(nick(p.author)))}</span><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span></div></div></div>`).join('')
+      <div class="meta"><span class="nick">${ulink(p.author, esc(nick(p.author)))}</span><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span><span>조회 ${p.views || 0}</span></div></div></div>`).join('')
     : '<div class="empty">좋아요 누른 글이 없습니다</div>';
   return `<div class="page"><div class="col">
     <a class="back" href="#/">← 커뮤니티로</a>
@@ -733,7 +733,7 @@ function viewUser(id, tab) {
   let rows = '';
   if (tab === 'posts') rows = posts.length ? posts.map(p => `<div class="mrow">
       <div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
-      <div class="meta"><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span>${hotPost(p) ? '<span class="hotlbl">🔥 인기글</span>' : ''}</div></div>
+      <div class="meta"><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span><span>조회 ${p.views || 0}</span>${hotPost(p) ? '<span class="hotlbl">🔥 인기글</span>' : ''}</div></div>
       ${(p.images || []).length ? `<img class="thumb" src="${p.images[0]}" alt="" onclick="location.hash='#/post/${p.id}'" style="cursor:pointer">` : ''}</div>`).join('')
     : '<div class="empty">아직 쓴 글이 없습니다</div>';
   if (tab === 'comments') rows = cs.length ? cs.map(c => { const p = S.posts.find(x => x.id === c.postId); return `<div class="mrow">
