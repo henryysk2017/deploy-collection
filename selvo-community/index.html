@@ -211,7 +211,7 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
   <span class="logo"><i>S</i>selvo</span>
   <a class="menu" onclick="notYet()">소싱</a><a class="menu" onclick="notYet()">상품목록</a><a class="menu" onclick="notYet()">주문/송장</a><a class="menu" onclick="notYet()">작업 현황</a><a class="menu" onclick="notYet()">마진·배송비 계산기</a><a class="menu" onclick="notYet()">요금제</a>
   <a class="menu" id="m-comm" href="#/">커뮤니티<span class="newdot"></span></a>
-  <div class="right"><span class="acct">eBay @fashion_people ▾</span><span class="uname">김연수 <span class="role">대표</span></span><a class="btn" id="m-my" href="#/mypage">마이페이지</a></div>
+  <div class="right"><span class="acct">eBay @fashion_people ▾</span><span class="uname">김연수 <span class="role">대표</span></span><a class="btn" id="m-my" onclick="notYet()">마이페이지</a></div>
 </nav>
 <main id="app"></main>
 <div class="toast" id="toast"></div>
@@ -319,11 +319,9 @@ function render() {
   if ((m = h.match(/^#\/post\/(\d+)/))) app.innerHTML = viewPost(+m[1]);
   else if ((m = h.match(/^#\/edit\/(\d+)/))) app.innerHTML = viewWrite(+m[1]);
   else if (h.startsWith('#/write')) app.innerHTML = viewWrite();
-  else if (h.startsWith('#/mypage')) app.innerHTML = viewMyPage();
   else if ((m = h.match(/^#\/me(?:\/(\w+))?/))) app.innerHTML = viewMe(m[1] || 'posts');
   else app.innerHTML = viewList();
-  document.getElementById('m-comm').classList.toggle('on', !h.startsWith('#/mypage'));
-  document.getElementById('m-my').classList.toggle('outline', h.startsWith('#/mypage'));
+  document.getElementById('m-comm').classList.add('on');
   afterRender();
 }
 function afterRender() {
@@ -676,9 +674,12 @@ function viewMe(tab) {
     <div class="title-row" style="margin-bottom:14px"><div><h1>내 활동</h1></div></div>
     <div class="card mytop">
       <div class="avatar">${esc(S.me.nick.slice(0, 1))}</div>
-      <div>
-        <div class="nm">${esc(S.me.nick)} ${tierBadge(ME)}</div>
-        <div class="small" style="margin-top:4px">${S.me.joined} · <a class="link" style="font-size:12px" href="#/mypage">프로필 설정</a></div>
+      <div class="prof">
+        ${nickEditing ? `<div class="nickedit"><input id="nk" maxlength="12" value="${esc(S.me.nick)}"><button class="btn main sm" onclick="saveNick()">저장</button><button class="btn sm" onclick="nickEditing=false; render()">취소</button></div>
+          <div class="ferr" id="nkerr"></div><div class="small">처음에는 가입 이메일의 @ 앞부분이 들어가 있습니다. 2~12자, 다른 셀러와 겹치지 않게 정해 주세요</div>`
+          : `<div class="nm">${esc(S.me.nick)} ${tierBadge(ME)} <button class="btn sm" id="nkbtn" onclick="nickEditing=true; render()">닉네임 변경</button></div>`}
+        <div class="small" style="margin-top:6px">${S.me.joined} · 커뮤니티에서는 닉네임만 보입니다</div>
+        ${S.me.medal ? `<label class="vchk" id="medaltg" style="margin-top:8px; font-size:12.5px"><input type="checkbox" ${S.me.showMedal ? 'checked' : ''} onchange="S.me.showMedal=this.checked; save(); render(); toast(this.checked ? '탑셀러 메달을 표시합니다' : '탑셀러 메달을 숨깁니다')">이번 달 탑셀러입니다 · 닉네임 옆에 메달 표시</label>` : ''}
       </div>
       <div class="nums"><div><b>${myPosts.length}</b><span>쓴 글</span></div><div><b>${myCs.length}</b><span>댓글</span></div><div><b>${likesGot}</b><span>받은 좋아요</span></div><div><b>${hotCnt}</b><span>좋아요 ${LIKE_GOAL}개 달성</span></div></div>
     </div>
@@ -721,7 +722,7 @@ function saveNick() {
   if (v.length < 2) { err.textContent = '2자 이상 입력해 주세요.'; return; }
   if (findBad(v).length) { err.textContent = '사용할 수 없는 단어가 포함되어 있습니다.'; return; }
   if (Object.values(S.users).some(u => u.nick === v)) { err.textContent = '이미 사용 중인 닉네임입니다.'; return; }
-  S.me.nick = v; save(); render(); toast('닉네임을 바꿨습니다');
+  S.me.nick = v; nickEditing = false; save(); render(); toast('닉네임을 바꿨습니다');
 }
 
 /* ---------- rules modal ---------- */
