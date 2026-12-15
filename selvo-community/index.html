@@ -223,7 +223,8 @@ const BAD = ['시발', '씨발', 'ㅅㅂ', '병신', 'ㅂㅅ', '개새끼', '좆
 const REPORT_LIMIT = 3;
 const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
-function topBadge(small) { return `<span class="topb${small ? ' sm' : ''}">★ 탑셀러</span>`; }
+const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
+function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
 const KEY = 'selvo-community-proto-v9';
 const ME = 'me';
 
@@ -372,7 +373,7 @@ function viewList() {
       <span style="width:1px; height:18px; background:#d1d5db; margin:0 6px"></span>
       <button class="tab ${LV.tag === NOTICE ? 'on' : ''}" onclick="setTag(NOTICE)">📢 공지사항${S.posts.some(p => p.tag === NOTICE && !p.deleted && now() - p.at < 3 * D) ? '<span class="newdot"></span>' : ''}</button>
       <div class="tools">
-        ${LV.tag === NOTICE ? '' : `<label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">탑셀러 글만</label>`}
+        ${LV.tag === NOTICE ? '' : `<label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">${MEDAL(14)} 탑셀러 글만</label>`}
         ${sortBar(LV.sort, 'setSort')}
         <input class="search" id="q" placeholder="제목·내용 검색">
       </div>
@@ -394,7 +395,7 @@ function viewList() {
           <div class="rule"><span class="hotlbl">인기글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 글</span></div>
           <div class="rule"><span class="hotlbl">인기 댓글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 댓글</span></div>
           <div class="rule-h" style="margin-top:14px">셀러 표시</div>
-          <div class="rule">${topBadge()}<span>월 매출 1,500만 원 이상</span></div>
+          <div class="rule">${topBadge(true)}<span>월 매출 1,500만 원 이상</span></div>
           <div class="small" style="margin-top:6px">eBay 연동 매출로 매달 1일 갱신됩니다</div>
           <a class="link" style="display:inline-block; margin-top:12px" onclick="showRules()">커뮤니티 이용 규칙</a></div>
       </div>
@@ -708,8 +709,8 @@ function viewMyPage() {
           <div class="nickedit"><input id="nk" maxlength="12" value="${esc(S.me.nick)}" style="width:240px"><button class="btn main sm" onclick="saveNick()">저장</button></div>
           <div class="ferr" id="nkerr"></div><div class="small">2~12자, 다른 셀러와 겹치지 않게 정해 주세요</div></div></div>
         <div class="frow"><div class="k">탑셀러</div><div class="v">
-          ${S.me.medal ? `<div style="display:flex; gap:8px; align-items:center; font-size:14px">${topBadge()} <span class="muted">이번 달 탑셀러입니다</span></div>
-          <label class="vchk" style="margin-top:10px"><input type="checkbox" ${S.me.showMedal ? 'checked' : ''} onchange="S.me.showMedal=this.checked; save(); render(); toast(this.checked ? '탑셀러 표시를 켰습니다' : '탑셀러 표시를 껐습니다')">커뮤니티에서 닉네임 옆에 탑셀러 표시</label>` : '<span class="muted">이번 달은 탑셀러가 아닙니다</span>'}
+          ${S.me.medal ? `<div style="display:flex; gap:8px; align-items:center; font-size:14px">${topBadge(true)} <span class="muted">· 이번 달 탑셀러입니다</span></div>
+          <label class="vchk" style="margin-top:10px"><input type="checkbox" ${S.me.showMedal ? 'checked' : ''} onchange="S.me.showMedal=this.checked; save(); render(); toast(this.checked ? '탑셀러 메달을 표시합니다' : '탑셀러 메달을 숨깁니다')">커뮤니티에서 닉네임 옆에 탑셀러 메달 표시</label>` : '<span class="muted">이번 달은 탑셀러가 아닙니다</span>'}
           <div class="small" style="margin-top:8px">월 매출 1,500만 원 이상이면 탑셀러가 됩니다. eBay 연동 매출 기준으로 매달 1일에 자동으로 정해지고, 매출 금액은 다른 셀러에게 보이지 않습니다.</div></div></div>
         <div class="frow"><div class="k">내 활동</div><div class="v"><a class="btn sm" href="#/me">내가 쓴 글·댓글·좋아요 누른 글 보기</a></div></div>
       </div>
