@@ -115,6 +115,7 @@ a { color: inherit; text-decoration: none; cursor: pointer; }
 .picked .c { border-top: none; padding-top: 4px; }
 .reply { margin-left: 34px; border-left: 2px solid #eef0f2; padding-left: 14px; border-top: none; padding-bottom: 4px; }
 .adopt { border: 1px solid #16a34a !important; color: #15803d !important; border-radius: 6px; padding: 3px 10px; font-weight: 700; }
+.popnote { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:10px; padding:10px 14px; font-size:13px; margin:0 0 12px; }
 .hidden { color: #9ca3af; font-size: 13px; background: #f7f8fa; border-radius: 6px; padding: 10px 12px; margin: 6px 0; }
 .rbox { margin: 8px 0 0 34px; }
 
@@ -218,14 +219,16 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 
 <script>
 const NOTICE = '공지사항';
+const POPULAR = '인기글';
+const POP_DAYS = 7;
 const TAGS = ['소통', '질문', '정보·속보', '소싱', '배송·통관', '기능건의'];
 const BAD = []; // 금칙어 검사 없음 (신고로 관리)
-const REPORT_LIMIT = 3;
+const REPORT_LIMIT = Infinity; // 자동 숨김 없음. 신고는 운영팀 메일로만 전달
 const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
 const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
 function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
-const KEY = 'selvo-community-proto-v11';
+const KEY = 'selvo-community-proto-v12';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -246,7 +249,7 @@ function seed() {
     },
     seq: 100,
     posts: [
-      { id: 901, author: 'ops', tag: NOTICE, title: '셀보 커뮤니티를 열었습니다', body: '셀보를 쓰는 셀러끼리 묻고 답하는 공간을 열었습니다.\n\n· 커뮤니티에서는 실명과 eBay 아이디 대신 닉네임만 보입니다. 닉네임은 마이페이지 > 커뮤니티 프로필에서 정할 수 있습니다.\n· 좋아요 10개를 받은 글과 댓글은 인기글, 인기 댓글로 표시됩니다.\n· 월 매출 기준으로 셀러 메달이 붙습니다.\n\n불편한 점이나 바라는 기능은 기능건의 탭에 남겨 주세요.', at: t - 3 * D, likes: Array.from({length: 23}, (_, i) => 'n' + i), views: 640 },
+      { id: 901, author: 'ops', tag: NOTICE, title: '셀보 커뮤니티를 열었습니다', body: '셀보를 쓰는 셀러끼리 묻고 답하는 공간을 열었습니다.\n\n· 커뮤니티에서는 실명과 eBay 아이디 대신 닉네임만 보입니다. 닉네임은 내 활동에서 바꿀 수 있습니다.\n· 좋아요 10개를 받은 글과 댓글은 인기글, 인기 댓글로 표시됩니다.\n· 월 매출 기준으로 셀러 메달이 붙습니다.\n\n불편한 점이나 바라는 기능은 기능건의 탭에 남겨 주세요.', at: t - 3 * D, likes: Array.from({length: 23}, (_, i) => 'n' + i), views: 640 },
       { id: 902, author: 'ops', tag: NOTICE, title: '커뮤니티 이용 규칙 안내', body: '모두가 편하게 쓸 수 있도록 아래 규칙을 지켜 주세요.\n\n· 욕설, 비방, 특정인 저격 금지\n· 홍보·광고 글과 같은 글 반복 금지\n· 다른 셀러의 개인정보 공개 금지\n\n규칙을 어기면 경고, 7일 이용 제한, 영구 이용 제한 순으로 제재됩니다. 제재는 커뮤니티에만 적용되고 셀보 다른 기능은 그대로 쓸 수 있습니다.', at: t - 3 * D + 60e3, likes: Array.from({length: 8}, (_, i) => 'o' + i), views: 412 },
       { id: 903, author: 'ops', tag: NOTICE, title: '12월 2주차 eBay 마켓 브리핑', body: '이번 주 커뮤니티에서 많이 나온 이야기를 정리했습니다.\n\n1. 연말 배송 지연 문의가 늘고 있습니다. 미국행은 구매자에게 미리 안내해 주세요.\n2. EMS 프리미엄 일부 국가 요금이 바뀌었습니다. 셀보 배송비 카드에는 반영되어 있습니다.\n3. 인기 주제: 시즌그리팅 소싱, K-Packet 지연 대응', at: t - 8 * H, likes: Array.from({length: 15}, (_, i) => 'r' + i), views: 305 },
       { id: 2, author: 'u1', tag: '질문', title: '요즘 미국행 K-Packet 배송 다들 얼마나 걸리세요?', body: '이번 달 들어 트래킹이 멈춘 건이 몇 개 있어서요.\n보통 2주 안에 도착했는데 지금 3주째인 건도 있습니다. 다른 분들도 비슷한지, 구매자한테는 어떻게 안내하시는지 궁금합니다.', at: t - 2 * H, likes: ['u2','u3','u4','x1','x2','x3','x4','x5','x6','x7','x8','x9','x10','x11','x12','x13','x14','x15','x16','x17','x18','x19','x20','x21','x22','x23','x24','x25','x26','x27','x28','x29','x30','x31','x32','x33','x34','x35','x36','x37','x38','x39'], views: 214, images: ['img/tracking.svg'] },
@@ -255,7 +258,11 @@ function seed() {
       { id: 5, images: ['img/bulk-print.svg'], author: 'u4', tag: '기능건의', title: '주문/송장에서 여러 건 한 번에 출력되면 좋겠어요', body: '하루 30건 넘어가면 하나씩 누르는 게 꽤 걸립니다. 체크박스로 골라서 한 번에 출력되면 좋겠어요.', at: t - 1 * D - 3 * H, likes: Array.from({length: 7}, (_, i) => 'w' + i), views: 96 },
       { id: 6, images: ['img/packing.svg'], author: 'u5', tag: '소통', title: '드디어 첫 판매 했습니다', body: '리스팅 올리고 3주 만이네요. 포장할 때 손이 떨렸습니다 ㅎㅎ\n다들 첫 판매 때 기억나시나요?', at: t - 2 * D, likes: Array.from({length: 4}, (_, i) => 'v' + i), views: 143 },
       { id: 7, author: 'u4', tag: '소통', title: '오늘 다들 포장 몇 개 하셨어요?', body: '저는 오늘 47개 했는데 테이프가 먼저 떨어졌네요 ㅋㅋ\n연말이라 그런지 주문이 몰려서 허리가 아프네요. 다들 포장할 때 쓰는 꿀템 있으면 공유해 주세요.', at: t - 3 * H, likes: Array.from({length: 9}, (_, i) => 'p' + i), views: 87 },
-      { id: 8, author: 'u3', tag: '소통', title: '내년 목표 하나씩 적고 가요', body: '저는 월 매출 지금의 두 배, 그리고 쇼피 진출입니다.\n적어두면 왠지 이뤄질 것 같아서요. 다들 내년 목표 뭔가요?', at: t - 20 * H, likes: Array.from({length: 14}, (_, i) => 'q' + i), views: 156 }
+      { id: 8, author: 'u3', tag: '소통', title: '내년 목표 하나씩 적고 가요', body: '저는 월 매출 지금의 두 배, 그리고 쇼피 진출입니다.\n적어두면 왠지 이뤄질 것 같아서요. 다들 내년 목표 뭔가요?', at: t - 20 * H, likes: Array.from({length: 14}, (_, i) => 'q' + i), views: 156 },
+      { id: 9, author: 'u2', tag: '정보·속보', title: '미국 소액 면세 폐지 이후 관세 정리해 봤습니다', body: '문의가 많아서 한 번에 정리합니다.\n· 구매자가 내는 관세는 eBay가 결제 때 같이 받습니다\n· 셀러가 따로 낼 것은 없지만 상품 가격에 반영할지는 고민해 보세요\n· 반품 들어오면 관세 환급은 구매자 쪽에서 진행됩니다', at: t - 12 * D, likes: Array.from({length: 32}, (_, i) => 'k' + i), views: 702 },
+      { id: 10, author: 'u3', tag: '소통', title: '11월 블프 결산 공유합니다', body: '블프 주간에만 평소 한 달 치가 나갔습니다.\n미리 재고 넉넉히 잡아둔 게 컸어요. 다들 블프 어떠셨나요?', at: t - 20 * D, likes: Array.from({length: 27}, (_, i) => 'm' + i), views: 534 },
+      { id: 11, author: 'u1', tag: '배송·통관', title: 'K-Packet 분실 보상 신청 후기', body: '3개월 동안 트래킹이 안 움직여서 보상 신청했습니다.\n우체국 고객센터에 접수하고 2주 만에 보상금 받았어요. 영수증이랑 송장 번호만 있으면 됩니다.', at: t - 9 * D, likes: Array.from({length: 18}, (_, i) => 'j' + i), views: 388 },
+      { id: 12, author: 'u5', tag: '질문', title: '반품 배송비는 보통 누가 부담하시나요?', body: '사이즈 안 맞는다고 반품 요청이 왔는데 국제 반품이라 배송비가 꽤 나오네요.', at: t - 10 * D, likes: ['l1', 'l2', 'l3'], views: 77 }
     ],
     comments: [
       { id: 11, postId: 2, author: 'u2', parent: null, body: '저도 이번 달 3건 정도 멈췄다가 4주차에 다 풀렸어요. 구매자한테는 트래킹 화면 캡처 보내면서 연말이라 지연된다고 먼저 메시지 보내니까 분쟁은 없었습니다.', at: t - 1 * H, likes: Array.from({length: 18}, (_, i) => 'a' + i), reports: [] },
@@ -286,6 +293,8 @@ function joined(id) { return id === ME ? S.me.joined : (S.users[id] ? S.users[id
 function tierOf(id) { if (id === ME) return S.me.medal || null; return (S.users[id] && S.users[id].medal) || null; }
 function tierBadge(id) { return tierOf(id) ? `<span title="${TOP_TEXT}">${topBadge()}</span>` : ''; }
 function hot(n) { return n >= LIKE_GOAL; }
+function isPop(p) { return p.tag !== NOTICE && hot(p.likes.length); }
+function graduated(p) { return isPop(p) && now() - p.at >= POP_DAYS * D; }
 function ago(at) {
   const d = now() - at;
   if (d < 60e3) return '방금 전';
@@ -348,7 +357,9 @@ function sortBar(cur, fn) {
 }
 function listItems() {
   let ps = S.posts.filter(p => !p.deleted && !postHidden(p));
-  if (LV.tag === '전체') ps = ps.filter(p => p.tag !== NOTICE); else ps = ps.filter(p => p.tag === LV.tag);
+  if (LV.tag === POPULAR) ps = ps.filter(isPop);
+  else if (LV.tag === NOTICE) ps = ps.filter(p => p.tag === NOTICE);
+  else { ps = ps.filter(p => p.tag !== NOTICE && !graduated(p)); if (LV.tag !== '전체') ps = ps.filter(p => p.tag === LV.tag); }
   if (LV.cert && LV.tag !== NOTICE) ps = ps.filter(p => tierOf(p.author));
   if (LV.q.trim()) { const q = LV.q.trim(); ps = ps.filter(p => p.title.includes(q) || p.body.includes(q)); }
   ps.sort(sorter(LV.sort));
@@ -369,6 +380,7 @@ function viewList() {
     <div class="tabs">
       ${['전체'].concat(TAGS).map(t => `<button class="tab ${LV.tag === t ? 'on' : ''}" onclick="setTag('${t}')">${t}</button>`).join('')}
       <span style="width:1px; height:18px; background:#d1d5db; margin:0 6px"></span>
+      <button class="tab ${LV.tag === POPULAR ? 'on' : ''}" onclick="setTag(POPULAR)">🔥 인기글 모아보기</button>
       <button class="tab ${LV.tag === NOTICE ? 'on' : ''}" onclick="setTag(NOTICE)">📢 공지사항${S.posts.some(p => p.tag === NOTICE && !p.deleted && now() - p.at < 3 * D) ? '<span class="newdot"></span>' : ''}</button>
       <div class="tools">
         ${LV.tag === NOTICE ? '' : `<label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">${MEDAL(14)} 탑셀러 글만</label>`}
@@ -376,6 +388,7 @@ function viewList() {
         <input class="search" id="q" placeholder="제목·내용 검색">
       </div>
     </div>
+    ${LV.tag === POPULAR ? `<div class="popnote">좋아요 ${LIKE_GOAL}개 이상 받은 글을 모았습니다. 올라온 지 ${POP_DAYS}일이 지난 인기글은 여기에서만 보입니다.</div>` : ''}
     <div class="grid">
       <div class="card list" id="list">${listItems()}</div>
       <div class="side">
@@ -391,6 +404,7 @@ function viewList() {
           <div class="rule-h">인기 표시</div>
           <div class="rule"><span class="hotlbl">인기글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 글</span></div>
           <div class="rule"><span class="hotlbl">인기 댓글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 댓글</span></div>
+          <div class="small" style="margin-top:6px">${POP_DAYS}일 지난 인기글은 모아보기로 옮겨집니다</div>
           <div class="rule-h" style="margin-top:14px">셀러 표시</div>
           <div class="rule">${topBadge(true)}<span>월 매출 1,500만 원 이상</span></div>
           <div class="small" style="margin-top:6px">eBay 연동 매출로 매달 1일 갱신됩니다</div>
@@ -546,7 +560,7 @@ function reportC(id, reason) {
   const c = S.comments.find(x => x.id === id);
   if (!c.reports.includes(ME)) c.reports.push(ME);
   openMenu = null; save(); keepScroll(render);
-  toast(c.reports.length >= REPORT_LIMIT ? `신고(${reason})를 운영팀에 보냈습니다. 신고가 쌓여 댓글이 숨겨졌습니다` : `신고(${reason})를 운영팀에 보냈습니다`);
+  toast(`신고(${reason})를 운영팀에 보냈습니다`);
 }
 function reportPost(id, reason) {
   S.postReports[id] = S.postReports[id] || [];
