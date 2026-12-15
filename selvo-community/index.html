@@ -344,7 +344,7 @@ function postRow(p) {
     <div class="vote"><span class="n">${p.likes.length}</span>좋아요</div>
     <div class="body"><span class="tag" ${p.tag === NOTICE ? 'style="color:#15803d"' : ''}>${esc(p.tag)}</span>
       <div class="t">${esc(p.title)}</div><div class="p">${esc(p.body.replace(/\n/g, ' '))}</div>
-      <div class="meta"><span class="nick">${esc(nick(p.author))}</span>${staffBadge(p.author)}${tierBadge(p.author)}<span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${(p.images || []).length ? `<span>🖼 ${p.images.length}</span>` : ''}${hot(p.likes.length) && p.tag !== NOTICE ? '<span class="hotlbl">인기글</span>' : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
+      <div class="meta"><span class="nick">${esc(nick(p.author))}</span>${staffBadge(p.author)}${tierBadge(p.author)}<span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${(p.images || []).length ? `<span>🖼 ${p.images.length}</span>` : ''}${hot(p.likes.length) && p.tag !== NOTICE ? '<span class="hotlbl">🔥 인기글</span>' : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
     </div>${(p.images || []).length ? `<div class="thumbwrap"><img class="thumb" src="${p.images[0]}" alt="">${p.images.length > 1 ? `<span class="cnt2">+${p.images.length - 1}</span>` : ''}</div>` : ''}</div>`;
 }
 function sorter(mode) {
@@ -402,7 +402,7 @@ function viewList() {
           <a class="link" href="#/me" style="display:inline-block; margin-top:8px">내 활동 전체 보기</a></div>
         <div class="card"><h3>이렇게 운영됩니다</h3>
           <div class="rule-h">인기 표시</div>
-          <div class="rule"><span class="hotlbl">인기글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 글</span></div>
+          <div class="rule"><span class="hotlbl">🔥 인기글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 글</span></div>
           <div class="rule"><span class="hotlbl">인기 댓글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 댓글</span></div>
           <div class="small" style="margin-top:6px">${POP_DAYS}일 지난 인기글은 모아보기로 옮겨집니다</div>
           <div class="rule-h" style="margin-top:14px">셀러 표시</div>
@@ -671,7 +671,7 @@ function viewMe(tab) {
   let rows = '';
   if (tab === 'posts') rows = myPosts.length ? myPosts.map(p => `<div class="mrow">
       <div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
-      <div class="meta"><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span><span>조회 ${p.views || 0}</span>${hot(p.likes.length) ? '<span class="hotlbl">인기글</span>' : `<span>인기글까지 ${LIKE_GOAL - p.likes.length}개</span>`}</div></div>
+      <div class="meta"><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span><span>조회 ${p.views || 0}</span>${hot(p.likes.length) ? '<span class="hotlbl">🔥 인기글</span>' : `<span>인기글까지 ${LIKE_GOAL - p.likes.length}개</span>`}</div></div>
       ${(p.images || []).length ? `<img class="thumb" src="${p.images[0]}" alt="" onclick="location.hash='#/post/${p.id}'" style="cursor:pointer">` : ''}
       <div class="ops"><button class="btn sm" onclick="location.hash='#/edit/${p.id}'">수정</button><button class="btn sm danger" onclick="delPost(${p.id})">삭제</button></div></div>`).join('')
     : `<div class="empty">아직 쓴 글이 없습니다<br><button class="btn main" style="margin-top:12px" onclick="goWrite()">첫 글 쓰기</button></div>`;
