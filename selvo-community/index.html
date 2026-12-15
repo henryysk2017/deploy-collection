@@ -413,7 +413,7 @@ function viewList() {
           <div class="stat"><span>좋아요 누른 글</span><b>${S.posts.filter(p => !p.deleted && p.likes.includes(ME)).length}</b></div>
           <div class="stat"><span>🔥 인기글·인기 댓글</span><b>${myHot}</b></div>
           <a class="link" href="#/me" style="display:inline-block; margin-top:8px">내 활동 전체 보기</a></div>
-        <div class="card"><h3>이렇게 운영됩니다</h3>
+        <div class="card">
           <div class="rule-h">인기 표시</div>
           <div class="rule"><span class="hotlbl">🔥 인기글</span><span>좋아요나 댓글 ${LIKE_GOAL}개 이상</span></div>
           <div class="rule-h" style="margin-top:14px">셀러 표시</div>
