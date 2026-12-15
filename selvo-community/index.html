@@ -173,6 +173,7 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 .rule-h { font-size: 12px; font-weight: 700; color: #6b7280; margin-bottom: 6px; }
 .rule { display: flex; gap: 10px; align-items: center; font-size: 13.5px; color: #374151; padding: 5px 0; }
 .rule .hotlbl { width: 62px; flex: none; font-size: 13px; }
+.topb { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: #8a5a00; background: #fff6dc; border: 1px solid #e9c46a; border-radius: 4px; padding: 0 6px; line-height: 17px; white-space: nowrap; cursor: help; }
 .medal { display: inline-flex; vertical-align: -3px; cursor: help; }
 .medal svg { width: 17px; height: 19px; }
 .mp { display: flex; gap: 24px; align-items: flex-start; }
@@ -221,20 +222,9 @@ const TAGS = ['소통', '질문', '정보·속보', '소싱', '배송·통관', 
 const BAD = ['시발', '씨발', 'ㅅㅂ', '병신', 'ㅂㅅ', '개새끼', '좆', '지랄', '꺼져', '미친놈', '미친년'];
 const REPORT_LIMIT = 3;
 const LIKE_GOAL = 10;
-const TIERS = {
-  t10: { name: '다이아 메달', label: '월 매출 1억 원 이상', ribbon: ['#7048e8', '#7048e8'], fill: '#74d2f5', stroke: '#1c8fc0', star: '#ffffff', diamond: true },
-  t5: { name: '금메달', label: '월 매출 5,000만 원 이상', ribbon: ['#e03131', '#1c7ed6'], fill: '#f5b800', stroke: '#c98f00', star: '#fff6cf' },
-  t3: { name: '은메달', label: '월 매출 3,000만 원 이상', ribbon: ['#e03131', '#1c7ed6'], fill: '#cfd6dd', stroke: '#8f9aa5', star: '#ffffff' },
-  t1: { name: '동메달', label: '월 매출 1,000만 원 이상', ribbon: ['#e03131', '#1c7ed6'], fill: '#d9925a', stroke: '#a8642c', star: '#f8e0c8' }
-};
-const TIER_ORDER = ['t10', 't5', 't3', 't1'];
-function medalSvg(t, w) {
-  const m = TIERS[t]; w = w || 17; const h = Math.round(w * 19 / 17);
-  const mark = m.diamond ? `<path d="M8.5 8.6l3 3.2-3 3.6-3-3.6z" fill="${m.star}"/><path d="M5.5 11.8h6" stroke="${m.stroke}" stroke-width=".6"/>`
-    : `<path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="${m.star}"/>`;
-  return `<svg viewBox="0 0 17 19" style="width:${w}px;height:${h}px"><path d="M4 0h3l2 5H6z" fill="${m.ribbon[0]}"/><path d="M13 0h-3L8 5h3z" fill="${m.ribbon[1]}"/><circle cx="8.5" cy="12" r="6.3" fill="${m.fill}" stroke="${m.stroke}" stroke-width="1.2"/>${mark}</svg>`;
-}
-const KEY = 'selvo-community-proto-v8';
+const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
+function topBadge(small) { return `<span class="topb${small ? ' sm' : ''}">★ 탑셀러</span>`; }
+const KEY = 'selvo-community-proto-v9';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -243,13 +233,13 @@ const H = 3600e3, D = 24 * H;
 function seed() {
   const t = now();
   return {
-    me: { nick: '셀보셀러', agreed: false, joined: '셀보 8개월', restrictedUntil: null, medal: 't3', showMedal: true },
+    me: { nick: '셀보셀러', agreed: false, joined: '셀보 8개월', restrictedUntil: null, medal: true, showMedal: true },
     users: {
       ops: { nick: '셀보 운영팀', joined: '', staff: true },
-      u1: { nick: '새벽발송', joined: '셀보 6개월', medal: 't1' },
-      u2: { nick: '포장장인', joined: '셀보 1년', medal: 't10' },
-      u3: { nick: 'kpop박스', joined: '셀보 4개월', medal: 't3' },
-      u4: { nick: '레고왕', joined: '셀보 9개월', medal: 't5' },
+      u1: { nick: '새벽발송', joined: '셀보 6개월' },
+      u2: { nick: '포장장인', joined: '셀보 1년', medal: true },
+      u3: { nick: 'kpop박스', joined: '셀보 4개월', medal: true },
+      u4: { nick: '레고왕', joined: '셀보 9개월' },
       u5: { nick: '서울셀러', joined: '셀보 1개월' },
       u6: { nick: '빠른배대지', joined: '셀보 1개월' }
     },
@@ -293,7 +283,7 @@ function nick(id) { return id === ME ? S.me.nick : (S.users[id] ? S.users[id].ni
 function staffBadge(id) { return S.users[id] && S.users[id].staff ? '<span class="badge" style="border-color:#16a34a; color:#15803d">운영팀</span>' : ''; }
 function joined(id) { return id === ME ? S.me.joined : (S.users[id] ? S.users[id].joined : ''); }
 function tierOf(id) { if (id === ME) return S.me.showMedal ? S.me.medal : null; return (S.users[id] && S.users[id].medal) || null; }
-function tierBadge(id) { const t = tierOf(id); return t ? `<span class="medal" title="${TIERS[t].name} · ${TIERS[t].label}">${medalSvg(t)}</span>` : ''; }
+function tierBadge(id) { return tierOf(id) ? `<span title="${TOP_TEXT}">${topBadge()}</span>` : ''; }
 function hot(n) { return n >= LIKE_GOAL; }
 function ago(at) {
   const d = now() - at;
@@ -382,7 +372,7 @@ function viewList() {
       <span style="width:1px; height:18px; background:#d1d5db; margin:0 6px"></span>
       <button class="tab ${LV.tag === NOTICE ? 'on' : ''}" onclick="setTag(NOTICE)">📢 공지사항${S.posts.some(p => p.tag === NOTICE && !p.deleted && now() - p.at < 3 * D) ? '<span class="newdot"></span>' : ''}</button>
       <div class="tools">
-        ${LV.tag === NOTICE ? '' : `<label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">${medalSvg("t5", 14)} 메달 셀러 글만</label>`}
+        ${LV.tag === NOTICE ? '' : `<label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">탑셀러 글만</label>`}
         ${sortBar(LV.sort, 'setSort')}
         <input class="search" id="q" placeholder="제목·내용 검색">
       </div>
@@ -403,9 +393,9 @@ function viewList() {
           <div class="rule-h">인기 표시</div>
           <div class="rule"><span class="hotlbl">인기글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 글</span></div>
           <div class="rule"><span class="hotlbl">인기 댓글</span><span>좋아요 ${LIKE_GOAL}개 이상 받은 댓글</span></div>
-          <div class="rule-h" style="margin-top:14px">셀러 메달 <span class="muted" style="font-weight:400">· 월 매출 기준</span></div>
-          ${TIER_ORDER.map(t => `<div class="rule">${medalSvg(t, 16)}<span>${TIERS[t].label.replace('월 매출 ', '월 ').replace(' 원 이상', ' 원 이상')}</span></div>`).join('')}
-          <div class="small" style="margin-top:8px">eBay 연동 매출로 매달 1일 갱신됩니다</div>
+          <div class="rule-h" style="margin-top:14px">셀러 표시</div>
+          <div class="rule">${topBadge()}<span>월 매출 1,500만 원 이상</span></div>
+          <div class="small" style="margin-top:6px">eBay 연동 매출로 매달 1일 갱신됩니다</div>
           <a class="link" style="display:inline-block; margin-top:12px" onclick="showRules()">커뮤니티 이용 규칙</a></div>
       </div>
     </div></div>`;
@@ -717,11 +707,10 @@ function viewMyPage() {
         <div class="frow"><div class="k">닉네임</div><div class="v">
           <div class="nickedit"><input id="nk" maxlength="12" value="${esc(S.me.nick)}" style="width:240px"><button class="btn main sm" onclick="saveNick()">저장</button></div>
           <div class="ferr" id="nkerr"></div><div class="small">2~12자, 다른 셀러와 겹치지 않게 정해 주세요</div></div></div>
-        <div class="frow"><div class="k">셀러 메달</div><div class="v">
-          ${S.me.medal ? `<div style="display:flex; gap:8px; align-items:center; font-size:14px">${medalSvg(S.me.medal, 22)} <b>${TIERS[S.me.medal].name}</b><span class="muted">· ${TIERS[S.me.medal].label}</span></div>
-          <label class="vchk" style="margin-top:10px"><input type="checkbox" ${S.me.showMedal ? 'checked' : ''} onchange="S.me.showMedal=this.checked; save(); render(); toast(this.checked ? '메달을 표시합니다' : '메달을 숨깁니다')">커뮤니티에서 닉네임 옆에 메달 표시</label>` : '<span class="muted">아직 메달이 없습니다</span>'}
-          <div style="display:flex; gap:18px; flex-wrap:wrap; margin-top:14px; padding:12px 14px; background:#f7f8fa; border-radius:8px">${TIER_ORDER.slice().reverse().map(t => `<span style="display:flex; gap:6px; align-items:center; font-size:12.5px; color:${t === S.me.medal ? '#111827' : '#6b7280'}; font-weight:${t === S.me.medal ? 700 : 400}">${medalSvg(t, 15)}${TIERS[t].label.replace('월 매출 ', '월 ')}</span>`).join('')}</div>
-          <div class="small" style="margin-top:8px">eBay 연동 매출 기준으로 매달 1일에 자동으로 갱신됩니다. 매출 금액은 다른 셀러에게 보이지 않습니다.</div></div></div>
+        <div class="frow"><div class="k">탑셀러</div><div class="v">
+          ${S.me.medal ? `<div style="display:flex; gap:8px; align-items:center; font-size:14px">${topBadge()} <span class="muted">이번 달 탑셀러입니다</span></div>
+          <label class="vchk" style="margin-top:10px"><input type="checkbox" ${S.me.showMedal ? 'checked' : ''} onchange="S.me.showMedal=this.checked; save(); render(); toast(this.checked ? '탑셀러 표시를 켰습니다' : '탑셀러 표시를 껐습니다')">커뮤니티에서 닉네임 옆에 탑셀러 표시</label>` : '<span class="muted">이번 달은 탑셀러가 아닙니다</span>'}
+          <div class="small" style="margin-top:8px">월 매출 1,500만 원 이상이면 탑셀러가 됩니다. eBay 연동 매출 기준으로 매달 1일에 자동으로 정해지고, 매출 금액은 다른 셀러에게 보이지 않습니다.</div></div></div>
         <div class="frow"><div class="k">내 활동</div><div class="v"><a class="btn sm" href="#/me">내가 쓴 글·댓글·좋아요 누른 글 보기</a></div></div>
       </div>
     </div></div>`;
