@@ -216,6 +216,7 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 <div class="toast" id="toast"></div>
 
 <script>
+const NOTICE = '공지사항';
 const TAGS = ['소통', '질문', '정보·속보', '소싱', '배송·통관', '기능건의'];
 const BAD = ['시발', '씨발', 'ㅅㅂ', '병신', 'ㅂㅅ', '개새끼', '좆', '지랄', '꺼져', '미친놈', '미친년'];
 const REPORT_LIMIT = 3;
@@ -233,7 +234,7 @@ function medalSvg(t, w) {
     : `<path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="${m.star}"/>`;
   return `<svg viewBox="0 0 17 19" style="width:${w}px;height:${h}px"><path d="M4 0h3l2 5H6z" fill="${m.ribbon[0]}"/><path d="M13 0h-3L8 5h3z" fill="${m.ribbon[1]}"/><circle cx="8.5" cy="12" r="6.3" fill="${m.fill}" stroke="${m.stroke}" stroke-width="1.2"/>${mark}</svg>`;
 }
-const KEY = 'selvo-community-proto-v7';
+const KEY = 'selvo-community-proto-v8';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -244,6 +245,7 @@ function seed() {
   return {
     me: { nick: '셀보셀러', agreed: false, joined: '셀보 8개월', restrictedUntil: null, medal: 't3', showMedal: true },
     users: {
+      ops: { nick: '셀보 운영팀', joined: '', staff: true },
       u1: { nick: '새벽발송', joined: '셀보 6개월', medal: 't1' },
       u2: { nick: '포장장인', joined: '셀보 1년', medal: 't10' },
       u3: { nick: 'kpop박스', joined: '셀보 4개월', medal: 't3' },
@@ -253,6 +255,9 @@ function seed() {
     },
     seq: 100,
     posts: [
+      { id: 901, author: 'ops', tag: NOTICE, title: '셀보 커뮤니티를 열었습니다', body: '셀보를 쓰는 셀러끼리 묻고 답하는 공간을 열었습니다.\n\n· 커뮤니티에서는 실명과 eBay 아이디 대신 닉네임만 보입니다. 닉네임은 마이페이지 > 커뮤니티 프로필에서 정할 수 있습니다.\n· 좋아요 10개를 받은 글과 댓글은 인기글, 인기 댓글로 표시됩니다.\n· 월 매출 기준으로 셀러 메달이 붙습니다.\n\n불편한 점이나 바라는 기능은 기능건의 탭에 남겨 주세요.', at: t - 3 * D, likes: Array.from({length: 23}, (_, i) => 'n' + i), views: 640 },
+      { id: 902, author: 'ops', tag: NOTICE, title: '커뮤니티 이용 규칙 안내', body: '모두가 편하게 쓸 수 있도록 아래 규칙을 지켜 주세요.\n\n· 욕설, 비방, 특정인 저격 금지\n· 홍보·광고 글과 같은 글 반복 금지\n· 다른 셀러의 개인정보 공개 금지\n\n규칙을 어기면 경고, 7일 이용 제한, 영구 이용 제한 순으로 제재됩니다. 제재는 커뮤니티에만 적용되고 셀보 다른 기능은 그대로 쓸 수 있습니다.', at: t - 3 * D + 60e3, likes: Array.from({length: 8}, (_, i) => 'o' + i), views: 412 },
+      { id: 903, author: 'ops', tag: NOTICE, title: '12월 2주차 eBay 마켓 브리핑', body: '이번 주 커뮤니티에서 많이 나온 이야기를 정리했습니다.\n\n1. 연말 배송 지연 문의가 늘고 있습니다. 미국행은 구매자에게 미리 안내해 주세요.\n2. EMS 프리미엄 일부 국가 요금이 바뀌었습니다. 셀보 배송비 카드에는 반영되어 있습니다.\n3. 인기 주제: 시즌그리팅 소싱, K-Packet 지연 대응', at: t - 8 * H, likes: Array.from({length: 15}, (_, i) => 'r' + i), views: 305 },
       { id: 2, author: 'u1', tag: '질문', title: '요즘 미국행 K-Packet 배송 다들 얼마나 걸리세요?', body: '이번 달 들어 트래킹이 멈춘 건이 몇 개 있어서요.\n보통 2주 안에 도착했는데 지금 3주째인 건도 있습니다. 다른 분들도 비슷한지, 구매자한테는 어떻게 안내하시는지 궁금합니다.', at: t - 2 * H, likes: ['u2','u3','u4','x1','x2','x3','x4','x5','x6','x7','x8','x9','x10','x11','x12','x13','x14','x15','x16','x17','x18','x19','x20','x21','x22','x23','x24','x25','x26','x27','x28','x29','x30','x31','x32','x33','x34','x35','x36','x37','x38','x39'], views: 214, images: ['img/tracking.svg'] },
       { id: 3, images: ['img/season-chart.svg'], author: 'u3', tag: '소싱', title: '연말 시즌그리팅, 올해 반응 공유합니다', body: '작년보다 문의가 빨리 들어오네요. 미국, 필리핀, 브라질 순서로 많이 나가고 있습니다.\n예약판매로 먼저 올려두고 입고되면 발송하는 방식으로 하고 있어요.', at: t - 5 * H, likes: Array.from({length: 35}, (_, i) => 'y' + i), views: 188 },
       { id: 4, images: ['img/ems-rate.svg'], author: 'u2', tag: '배송·통관', title: 'EMS 프리미엄 호주 요금 바뀐 거 보셨나요', body: '셀보 배송비 카드에도 반영됐는지 확인해 봤는데 반영되어 있네요. 기존에 올려둔 리스팅 가격은 한번 점검해 보시는 게 좋겠습니다.', at: t - 1 * D, likes: Array.from({length: 21}, (_, i) => 'z' + i), views: 120 },
@@ -285,6 +290,7 @@ function resetAll() { S = seed(); save(); location.hash = '#/'; render(); toast(
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function nick(id) { return id === ME ? S.me.nick : (S.users[id] ? S.users[id].nick : '알 수 없음'); }
+function staffBadge(id) { return S.users[id] && S.users[id].staff ? '<span class="badge" style="border-color:#16a34a; color:#15803d">운영팀</span>' : ''; }
 function joined(id) { return id === ME ? S.me.joined : (S.users[id] ? S.users[id].joined : ''); }
 function tierOf(id) { if (id === ME) return S.me.showMedal ? S.me.medal : null; return (S.users[id] && S.users[id].medal) || null; }
 function tierBadge(id) { const t = tierOf(id); return t ? `<span class="medal" title="${TIERS[t].name} · ${TIERS[t].label}">${medalSvg(t)}</span>` : ''; }
@@ -338,9 +344,9 @@ function afterRender() {
 function postRow(p) {
   return `<div class="row" onclick="location.hash='#/post/${p.id}'">
     <div class="vote"><span class="n">${p.likes.length}</span>좋아요</div>
-    <div class="body"><span class="tag">${esc(p.tag)}</span>
+    <div class="body"><span class="tag" ${p.tag === NOTICE ? 'style="color:#15803d"' : ''}>${esc(p.tag)}</span>
       <div class="t">${esc(p.title)}</div><div class="p">${esc(p.body.replace(/\n/g, ' '))}</div>
-      <div class="meta"><span class="nick">${esc(nick(p.author))}</span>${tierBadge(p.author)}<span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${(p.images || []).length ? `<span>🖼 ${p.images.length}</span>` : ''}${hot(p.likes.length) ? '<span class="hotlbl">인기글</span>' : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
+      <div class="meta"><span class="nick">${esc(nick(p.author))}</span>${staffBadge(p.author)}${tierBadge(p.author)}<span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${(p.images || []).length ? `<span>🖼 ${p.images.length}</span>` : ''}${hot(p.likes.length) && p.tag !== NOTICE ? '<span class="hotlbl">인기글</span>' : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
     </div>${(p.images || []).length ? `<div class="thumbwrap"><img class="thumb" src="${p.images[0]}" alt="">${p.images.length > 1 ? `<span class="cnt2">+${p.images.length - 1}</span>` : ''}</div>` : ''}</div>`;
 }
 function sorter(mode) {
@@ -353,7 +359,7 @@ function sortBar(cur, fn) {
 }
 function listItems() {
   let ps = S.posts.filter(p => !p.deleted && !postHidden(p));
-  if (LV.tag !== '전체') ps = ps.filter(p => p.tag === LV.tag);
+  if (LV.tag === '전체') ps = ps.filter(p => p.tag !== NOTICE); else ps = ps.filter(p => p.tag === LV.tag);
   if (LV.cert) ps = ps.filter(p => tierOf(p.author));
   if (LV.q.trim()) { const q = LV.q.trim(); ps = ps.filter(p => p.title.includes(q) || p.body.includes(q)); }
   ps.sort(sorter(LV.sort));
@@ -364,7 +370,7 @@ function setTag(t) { LV.tag = t; render(); }
 function setSort(s) { LV.sort = s; render(); }
 
 function viewList() {
-  const best = S.posts.filter(p => !p.deleted && !postHidden(p) && now() - p.at < 7 * D).sort((a, b) => b.likes.length - a.likes.length).slice(0, 3);
+  const best = S.posts.filter(p => !p.deleted && p.tag !== NOTICE && !postHidden(p) && now() - p.at < 7 * D).sort((a, b) => b.likes.length - a.likes.length).slice(0, 3);
   const mine = S.posts.filter(p => p.author === ME && !p.deleted).length;
   const myC = S.comments.filter(c => c.author === ME && !c.deleted).length;
   const myHot = S.posts.filter(p => p.author === ME && !p.deleted && hot(p.likes.length)).length + S.comments.filter(c => c.author === ME && !c.deleted && hot(c.likes.length)).length;
@@ -373,6 +379,8 @@ function viewList() {
       <div class="acts2"><a class="btn lg" href="#/me">내 활동</a><button class="btn main lg" onclick="goWrite()">✏️ 글쓰기</button></div></div>
     <div class="tabs">
       ${['전체'].concat(TAGS).map(t => `<button class="tab ${LV.tag === t ? 'on' : ''}" onclick="setTag('${t}')">${t}</button>`).join('')}
+      <span style="width:1px; height:18px; background:#d1d5db; margin:0 6px"></span>
+      <button class="tab ${LV.tag === NOTICE ? 'on' : ''}" onclick="setTag(NOTICE)">📢 공지사항${S.posts.some(p => p.tag === NOTICE && !p.deleted && now() - p.at < 3 * D) ? '<span class="newdot"></span>' : ''}</button>
       <div class="tools">
         <label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">${medalSvg("t5", 14)} 메달 셀러 글만</label>
         ${sortBar(LV.sort, 'setSort')}
@@ -425,7 +433,7 @@ function viewPost(id) {
     <div class="card post">
       <span class="tag">${esc(p.tag)}</span>
       <h1>${esc(p.title)}</h1>
-      <div class="who"><b>${esc(nick(p.author))}</b>${tierBadge(p.author)}${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span></div>
+      <div class="who"><b>${esc(nick(p.author))}</b>${staffBadge(p.author)}${tierBadge(p.author)}${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span></div>
       <div class="text">${esc(p.body)}</div>
       ${(p.images || []).length ? `<div class="gallery">${p.images.map(src => `<img src="${src}" alt="" onclick="zoom(this.src)">`).join('')}</div>` : ''}
       <div class="acts">
