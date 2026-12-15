@@ -360,7 +360,7 @@ function sortBar(cur, fn) {
 function listItems() {
   let ps = S.posts.filter(p => !p.deleted && !postHidden(p));
   if (LV.tag === '전체') ps = ps.filter(p => p.tag !== NOTICE); else ps = ps.filter(p => p.tag === LV.tag);
-  if (LV.cert) ps = ps.filter(p => tierOf(p.author));
+  if (LV.cert && LV.tag !== NOTICE) ps = ps.filter(p => tierOf(p.author));
   if (LV.q.trim()) { const q = LV.q.trim(); ps = ps.filter(p => p.title.includes(q) || p.body.includes(q)); }
   ps.sort(sorter(LV.sort));
   return ps.length ? ps.map(postRow).join('') : '<div class="empty">글이 없습니다</div>';
@@ -382,7 +382,7 @@ function viewList() {
       <span style="width:1px; height:18px; background:#d1d5db; margin:0 6px"></span>
       <button class="tab ${LV.tag === NOTICE ? 'on' : ''}" onclick="setTag(NOTICE)">📢 공지사항${S.posts.some(p => p.tag === NOTICE && !p.deleted && now() - p.at < 3 * D) ? '<span class="newdot"></span>' : ''}</button>
       <div class="tools">
-        <label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">${medalSvg("t5", 14)} 메달 셀러 글만</label>
+        ${LV.tag === NOTICE ? '' : `<label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">${medalSvg("t5", 14)} 메달 셀러 글만</label>`}
         ${sortBar(LV.sort, 'setSort')}
         <input class="search" id="q" placeholder="제목·내용 검색">
       </div>
