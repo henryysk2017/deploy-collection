@@ -361,7 +361,7 @@ function postRow(p) {
     <div class="vote"><span class="n">${p.likes.length}</span>좋아요</div>
     <div class="body"><span class="tag" ${p.tag === NOTICE ? 'style="color:#15803d"' : ''}>${esc(p.tag)}</span>
       <div class="t">${esc(p.title)}</div><div class="p">${esc(p.body.replace(/\n/g, ' '))}</div>
-      <div class="meta"><span class="nick">${ulink(p.author, esc(nick(p.author)))}</span>${staffBadge(p.author)}${tierBadge(p.author)}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span><span>💬 ${cmtCount(p.id)}</span>${(p.images || []).length ? `<span>🖼 ${p.images.length}</span>` : ''}${hotPost(p) ? (LV.tag === POPULAR ? `<span class="hotlbl">🔥 ${ago(popAt(p))} 인기글 달성</span>` : '<span class="hotlbl">🔥 인기글</span>') : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
+      <div class="meta"><span class="nick">${ulink(p.author, esc(nick(p.author)))}</span>${staffBadge(p.author)}${tierBadge(p.author)}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span><span>💬 ${cmtCount(p.id)}</span>${hotPost(p) ? (LV.tag === POPULAR ? `<span class="hotlbl">🔥 ${ago(popAt(p))} 인기글 달성</span>` : '<span class="hotlbl">🔥 인기글</span>') : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
     </div>${(p.images || []).length ? `<div class="thumbwrap"><img class="thumb" src="${p.images[0]}" alt="">${p.images.length > 1 ? `<span class="cnt2">+${p.images.length - 1}</span>` : ''}</div>` : ''}</div>`;
 }
 function sorter(mode) {
