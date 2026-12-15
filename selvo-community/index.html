@@ -60,6 +60,10 @@ a { color: inherit; text-decoration: none; cursor: pointer; }
 .row:hover { background: #fafbfc; }
 .row:last-child { border-bottom: none; }
 .vote { width: 46px; flex: none; text-align: center; color: #6b7280; font-size: 12px; padding-top: 2px; }
+.vote.ndate { width: 52px; }
+.vote.ndate .n { font-size: 15px; color: #15803d; }
+.ntime { color: #374151 !important; font-weight: 600; }
+.nnew { background: #e03131; color: #fff !important; font-size: 10.5px; font-weight: 800; border-radius: 4px; padding: 1px 5px; letter-spacing: .3px; }
 .vote .n { font-size: 16px; font-weight: 700; color: #111827; display: block; }
 .body { flex: 1; min-width: 0; }
 .body .t { font-size: 15px; font-weight: 700; margin: 2px 0 3px; }
@@ -102,6 +106,7 @@ a { color: inherit; text-decoration: none; cursor: pointer; }
 .pop button:hover { background: #f3f4f6; }
 
 .cmts { margin-top: 18px; padding: 20px 30px 24px; }
+.cmts.nocmt { color: #6b7280; font-size: 13.5px; }
 .cmts h3 { font-size: 15px; margin-bottom: 14px; }
 .cinput { border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 8px 8px 14px; display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; background: #fff; }
 .cinput textarea { flex: 1; border: none; outline: none; resize: none; height: 40px; line-height: 1.6; padding-top: 2px; }
@@ -329,6 +334,12 @@ function hotPost(p) { return p.tag !== NOTICE && (p.likes.length >= LIKE_GOAL ||
 function isPop(p) { return hotPost(p); }
 function popAt(p) { return p.popularAt || p.at; }
 function graduated(p) { return isPop(p) && now() - p.at >= POP_DAYS * D; }
+function fullDate(at, withTime) {
+  const d = new Date(at), z = n => String(n).padStart(2, '0');
+  const w = '일월화수목금토'[d.getDay()];
+  return `${d.getFullYear()}.${z(d.getMonth() + 1)}.${z(d.getDate())} (${w})` + (withTime ? ` ${z(d.getHours())}:${z(d.getMinutes())}` : '');
+}
+function isNewNotice(p) { return p.tag === NOTICE && now() - p.at < 3 * D; }
 function ago(at) {
   const d = now() - at;
   if (d < 60e3) return '방금 전';
@@ -376,10 +387,10 @@ function afterRender() {
 /* ---------- list ---------- */
 function postRow(p) {
   return `<div class="row" onclick="location.hash='#/post/${p.id}'">
-    <div class="vote"><span class="n">${p.likes.length}</span>좋아요</div>
+    ${p.tag === NOTICE ? `<div class="vote ndate"><span class="n">${fullDate(p.at).slice(5, 10)}</span>${new Date(p.at).getFullYear()}</div>` : `<div class="vote"><span class="n">${p.likes.length}</span>좋아요</div>`}
     <div class="body"><span class="tag" ${p.tag === NOTICE ? 'style="color:#15803d"' : ''}>${esc(p.tag)}</span>
       <div class="t">${esc(p.title)}</div><div class="p">${esc(p.body.replace(/\n/g, ' '))}</div>
-      <div class="meta"><span class="nick">${ulink(p.author, esc(nick(p.author)))}</span>${staffBadge(p.author)}${tierBadge(p.author)}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span><span>💬 ${cmtCount(p.id)}</span>${hotPost(p) ? (LV.tag === POPULAR ? `<span class="hotlbl">🔥 ${ago(popAt(p))} 인기글 달성</span>` : '<span class="hotlbl">🔥 인기글</span>') : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
+      <div class="meta">${p.tag === NOTICE ? '' : `<span class="nick">${ulink(p.author, esc(nick(p.author)))}</span>`}${staffBadge(p.author)}${tierBadge(p.author)}${p.tag === NOTICE ? `<span class="ntime">${fullDate(p.at, true)} 게시</span>${isNewNotice(p) ? '<span class="nnew">NEW</span>' : ''}` : `<span>${ago(p.at)}</span>`}<span>조회 ${p.views || 0}</span>${p.tag === NOTICE ? '' : `<span>💬 ${cmtCount(p.id)}</span>`}${hotPost(p) ? (LV.tag === POPULAR ? `<span class="hotlbl">🔥 ${ago(popAt(p))} 인기글 달성</span>` : '<span class="hotlbl">🔥 인기글</span>') : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
     </div>${(p.images || []).length ? `<div class="thumbwrap"><img class="thumb" src="${p.images[0]}" alt="">${p.images.length > 1 ? `<span class="cnt2">+${p.images.length - 1}</span>` : ''}</div>` : ''}</div>`;
 }
 function sorter(mode) {
@@ -397,7 +408,7 @@ function listItems() {
   else { ps = ps.filter(p => p.tag !== NOTICE && !graduated(p)); if (LV.tag !== '전체') ps = ps.filter(p => p.tag === LV.tag); }
   if (LV.cert && LV.tag !== NOTICE) ps = ps.filter(p => tierOf(p.author));
   if (LV.q.trim()) { const q = LV.q.trim(); ps = ps.filter(p => p.title.includes(q) || p.body.includes(q)); }
-  ps.sort(LV.tag === POPULAR && LV.sort === 'new' ? (a, b) => popAt(b) - popAt(a) : sorter(LV.sort));
+  ps.sort(LV.tag === NOTICE ? sorter('new') : LV.tag === POPULAR && LV.sort === 'new' ? (a, b) => popAt(b) - popAt(a) : sorter(LV.sort));
   return ps.length ? ps.map(postRow).join('') : '<div class="empty">글이 없습니다</div>';
 }
 function renderListOnly() { const el = document.getElementById('list'); if (el) el.innerHTML = listItems(); }
@@ -418,7 +429,7 @@ function viewList() {
       <button class="tab ${LV.tag === NOTICE ? 'on' : ''}" onclick="setTag(NOTICE)">📢 공지사항${S.posts.some(p => p.tag === NOTICE && !p.deleted && now() - p.at < 3 * D) ? '<span class="newdot"></span>' : ''}</button>
       <div class="tools">
         ${LV.tag === NOTICE ? '' : `<label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">${MEDAL(14)} 탑셀러 글만</label>`}
-        ${sortBar(LV.sort, 'setSort', LV.tag === POPULAR)}
+        ${LV.tag === NOTICE ? '' : sortBar(LV.sort, 'setSort', LV.tag === POPULAR)}
         <input class="search" id="q" placeholder="제목·내용 검색">
       </div>
     </div>
@@ -464,7 +475,7 @@ function viewPost(id) {
     <div class="card post">
       <span class="tag">${esc(p.tag)}</span>
       <h1>${esc(p.title)}</h1>
-      <div class="who"><b>${ulink(p.author, esc(nick(p.author)))}</b>${staffBadge(p.author)}${tierBadge(p.author)}${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span></div>
+      <div class="who">${p.tag === NOTICE ? '' : `<b>${ulink(p.author, esc(nick(p.author)))}</b>`}${staffBadge(p.author)}${tierBadge(p.author)}${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}${p.tag === NOTICE ? `<span class="ntime">${fullDate(p.at, true)} 게시</span>${isNewNotice(p) ? '<span class="nnew">NEW</span>' : ''}` : `<span>${ago(p.at)}</span>`}<span>조회 ${p.views || 0}</span></div>
       <div class="text">${esc(p.body)}</div>
       ${(p.images || []).length ? `<div class="gallery">${p.images.map(src => `<img src="${src}" alt="" onclick="zoom(this.src)">`).join('')}</div>` : ''}
       <div class="acts">
@@ -477,12 +488,12 @@ function viewPost(id) {
         </div>
       </div>
     </div>
-    <div class="card cmts">
+    ${p.tag === NOTICE ? `<div class="card cmts nocmt">공지사항에는 댓글을 달 수 없습니다. 궁금한 점은 <a class="link" onclick="notYet()">마이페이지 &gt; 문의하기</a>로 남겨 주세요.</div>` : `<div class="card cmts">
       <h3>댓글 ${cmtCount(id)}</h3>
       ${commentInput('root')}
       ${top.map(c => `<div class="picked"><div class="lbl">🔥 인기 댓글</div>${commentBlock(c, p)}</div>`).join('')}
       ${others.map(c => commentBlock(c, p)).join('')}
-    </div>
+    </div>`}
   </div></div>`;
 }
 function reportPop(handler, already) {
