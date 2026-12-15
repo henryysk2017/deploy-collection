@@ -179,7 +179,7 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 const TAGS = ['질문', '정보·속보', '소싱', '배송·통관', '자유', '기능건의'];
 const BAD = ['시발', '씨발', 'ㅅㅂ', '병신', 'ㅂㅅ', '개새끼', '좆', '지랄', '꺼져', '미친놈', '미친년'];
 const REPORT_LIMIT = 3;
-const KEY = 'selvo-community-proto-v1';
+const KEY = 'selvo-community-proto-v2';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -190,7 +190,6 @@ function seed() {
   return {
     me: { nick: '셀보셀러', agreed: false, joined: '셀보 8개월', restrictedUntil: null },
     users: {
-      ops: { nick: '셀보 운영팀', joined: '' },
       u1: { nick: '새벽발송', joined: '셀보 6개월' },
       u2: { nick: '포장장인', joined: '셀보 1년' },
       u3: { nick: 'kpop박스', joined: '셀보 4개월' },
@@ -199,7 +198,6 @@ function seed() {
     },
     seq: 100,
     posts: [
-      { id: 1, author: 'ops', tag: '공지', pinned: true, title: '12월 2주차 eBay 마켓 브리핑', body: '이번 주 eBay 공지, 배송 요금 변경, 커뮤니티에서 많이 언급된 이슈를 정리했습니다.\n\n1. 연말 배송 지연 문의가 늘고 있습니다. 미국행은 여유 있게 안내해 주세요.\n2. EMS 프리미엄 일부 국가 요금이 바뀌었습니다. 셀보 배송비 카드에는 반영되어 있습니다.\n3. 이번 주 커뮤니티 인기 주제: 시즌그리팅 소싱, K-Packet 지연 대응', at: t - 6 * H, likes: [], views: 512 },
       { id: 2, author: 'u1', tag: '질문', title: '요즘 미국행 K-Packet 배송 다들 얼마나 걸리세요?', body: '이번 달 들어 트래킹이 멈춘 건이 몇 개 있어서요.\n보통 2주 안에 도착했는데 지금 3주째인 건도 있습니다. 다른 분들도 비슷한지, 구매자한테는 어떻게 안내하시는지 궁금합니다.', at: t - 2 * H, likes: ['u2','u3','u4','x1','x2','x3','x4','x5','x6','x7','x8','x9','x10','x11','x12','x13','x14','x15','x16','x17','x18','x19','x20','x21','x22','x23','x24','x25','x26','x27','x28','x29','x30','x31','x32','x33','x34','x35','x36','x37','x38','x39'], views: 214, adopted: 11 },
       { id: 3, author: 'u3', tag: '소싱', title: '연말 시즌그리팅, 올해 반응 공유합니다', body: '작년보다 문의가 빨리 들어오네요. 미국, 필리핀, 브라질 순서로 많이 나가고 있습니다.\n예약판매로 먼저 올려두고 입고되면 발송하는 방식으로 하고 있어요.', at: t - 5 * H, likes: Array.from({length: 35}, (_, i) => 'y' + i), views: 188 },
       { id: 4, author: 'u2', tag: '배송·통관', title: 'EMS 프리미엄 호주 요금 바뀐 거 보셨나요', body: '셀보 배송비 카드에도 반영됐는지 확인해 봤는데 반영되어 있네요. 기존에 올려둔 리스팅 가격은 한번 점검해 보시는 게 좋겠습니다.', at: t - 1 * D, likes: Array.from({length: 21}, (_, i) => 'z' + i), views: 120 },
@@ -251,7 +249,7 @@ function score(p) { const age = (now() - p.at) / H; return (p.likes.length + cmt
 function postHidden(p) { return (S.postReports[p.id] || []).length >= REPORT_LIMIT; }
 
 /* ---------- state for list view ---------- */
-let LV = { tag: '전체', sort: 'hot', q: '' };
+let LV = { tag: '전체', sort: 'new', q: '' };
 
 function render() {
   const h = location.hash || '#/';
@@ -272,30 +270,34 @@ function afterRender() {
 
 /* ---------- list ---------- */
 function postRow(p) {
-  return `<div class="row ${p.pinned ? 'pinned' : ''}" onclick="location.hash='#/post/${p.id}'">
-    <div class="vote">${p.pinned ? '<span class="n">📌</span>' : `<span class="n">${p.likes.length}</span>추천`}</div>
-    <div class="body"><span class="tag ${p.pinned ? 'notice' : ''}">${esc(p.tag)}</span>
+  return `<div class="row" onclick="location.hash='#/post/${p.id}'">
+    <div class="vote"><span class="n">${p.likes.length}</span>추천</div>
+    <div class="body"><span class="tag">${esc(p.tag)}</span>
       <div class="t">${esc(p.title)}</div><div class="p">${esc(p.body.replace(/\n/g, ' '))}</div>
-      <div class="meta"><span class="nick">${esc(nick(p.author))}</span><span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${p.adopted ? '<span class="done">✔ 답변 채택</span>' : ''}</div>
+      <div class="meta"><span class="nick">${esc(nick(p.author))}</span><span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${p.adopted ? '<span class="done">✔ 답변 채택</span>' : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
     </div></div>`;
+}
+function sorter(mode) {
+  if (mode === 'like') return (a, b) => b.likes.length - a.likes.length || b.at - a.at;
+  if (mode === 'cmt') return (a, b) => cmtCount(b.id) - cmtCount(a.id) || b.at - a.at;
+  return (a, b) => b.at - a.at;
+}
+function sortBar(cur, fn) {
+  return `<span class="sort">${[['new', '최신순'], ['like', '추천순'], ['cmt', '댓글순']].map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" onclick="${fn}('${k}')">${l}</button>`).join(' · ')}</span>`;
 }
 function listItems() {
   let ps = S.posts.filter(p => !p.deleted && !postHidden(p));
-  const pinned = ps.filter(p => p.pinned);
-  ps = ps.filter(p => !p.pinned);
   if (LV.tag !== '전체') ps = ps.filter(p => p.tag === LV.tag);
   if (LV.q.trim()) { const q = LV.q.trim(); ps = ps.filter(p => p.title.includes(q) || p.body.includes(q)); }
-  ps.sort(LV.sort === 'hot' ? (a, b) => score(b) - score(a) : (a, b) => b.at - a.at);
-  const top = (LV.tag === '전체' && !LV.q.trim()) ? pinned : [];
-  const all = top.concat(ps);
-  return all.length ? all.map(postRow).join('') : '<div class="empty">글이 없습니다</div>';
+  ps.sort(sorter(LV.sort));
+  return ps.length ? ps.map(postRow).join('') : '<div class="empty">글이 없습니다</div>';
 }
 function renderListOnly() { const el = document.getElementById('list'); if (el) el.innerHTML = listItems(); }
 function setTag(t) { LV.tag = t; render(); }
 function setSort(s) { LV.sort = s; render(); }
 
 function viewList() {
-  const best = S.posts.filter(p => !p.deleted && !p.pinned && !postHidden(p) && now() - p.at < 7 * D).sort((a, b) => b.likes.length - a.likes.length).slice(0, 3);
+  const best = S.posts.filter(p => !p.deleted && !postHidden(p) && now() - p.at < 7 * D).sort((a, b) => b.likes.length - a.likes.length).slice(0, 3);
   const mine = S.posts.filter(p => p.author === ME && !p.deleted).length;
   const myC = S.comments.filter(c => c.author === ME && !c.deleted).length;
   const myAdopted = S.posts.filter(p => p.adopted && S.comments.find(c => c.id === p.adopted && c.author === ME)).length;
@@ -305,7 +307,7 @@ function viewList() {
     <div class="tabs">
       ${['전체'].concat(TAGS).map(t => `<button class="tab ${LV.tag === t ? 'on' : ''}" onclick="setTag('${t}')">${t}</button>`).join('')}
       <div class="tools">
-        <span class="sort"><button class="${LV.sort === 'hot' ? 'on' : ''}" onclick="setSort('hot')">인기순</button> · <button class="${LV.sort === 'new' ? 'on' : ''}" onclick="setSort('new')">최신순</button></span>
+        ${sortBar(LV.sort, 'setSort')}
         <input class="search" id="q" placeholder="제목·내용 검색">
       </div>
     </div>
@@ -345,7 +347,7 @@ function viewPost(id) {
   return `<div class="page"><div class="col">
     <a class="back" href="#/">← 목록으로</a>
     <div class="card post">
-      <span class="tag ${p.pinned ? 'notice' : ''}">${esc(p.tag)}</span>
+      <span class="tag">${esc(p.tag)}</span>
       <h1>${esc(p.title)}</h1>
       <div class="who"><b>${esc(nick(p.author))}</b>${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span></div>
       <div class="text">${esc(p.body)}</div>
@@ -540,10 +542,12 @@ function submitPost() {
 
 /* ---------- my page ---------- */
 let nickEditing = false;
+let MS = 'new';
+function setMySort(k) { MS = k; render(); }
 function viewMe(tab) {
-  const myPosts = S.posts.filter(p => p.author === ME && !p.deleted).sort((a, b) => b.at - a.at);
-  const myCs = S.comments.filter(c => c.author === ME && !c.deleted).sort((a, b) => b.at - a.at);
-  const liked = S.posts.filter(p => !p.deleted && p.likes.includes(ME)).sort((a, b) => b.at - a.at);
+  const myPosts = S.posts.filter(p => p.author === ME && !p.deleted).sort(sorter(MS));
+  const myCs = S.comments.filter(c => c.author === ME && !c.deleted).sort(MS === 'like' ? (a, b) => b.likes.length - a.likes.length || b.at - a.at : (a, b) => b.at - a.at);
+  const liked = S.posts.filter(p => !p.deleted && p.likes.includes(ME)).sort(sorter(MS));
   const adoptedCnt = S.posts.filter(p => p.adopted && myCs.find(c => c.id === p.adopted)).length;
   const likesGot = myPosts.reduce((s, p) => s + p.likes.length, 0) + myCs.reduce((s, c) => s + c.likes.length, 0);
   let rows = '';
@@ -576,6 +580,7 @@ function viewMe(tab) {
         <a class="mytab ${tab === 'posts' ? 'on' : ''}" href="#/me/posts">내가 쓴 글 ${myPosts.length}</a>
         <a class="mytab ${tab === 'comments' ? 'on' : ''}" href="#/me/comments">내가 쓴 댓글 ${myCs.length}</a>
         <a class="mytab ${tab === 'liked' ? 'on' : ''}" href="#/me/liked">추천한 글 ${liked.length}</a>
+        <div style="margin-left:auto; align-self:center">${tab === 'comments' ? sortBar(MS === 'cmt' ? 'new' : MS, 'setMySort').replace(/ · <button[^>]*>댓글순<\/button>/, '') : sortBar(MS, 'setMySort')}</div>
       </div>
       ${rows}
     </div>
