@@ -546,12 +546,12 @@ function reportC(id, reason) {
   const c = S.comments.find(x => x.id === id);
   if (!c.reports.includes(ME)) c.reports.push(ME);
   openMenu = null; save(); keepScroll(render);
-  toast(c.reports.length >= REPORT_LIMIT ? `신고(${reason})가 접수되었습니다. 신고가 쌓여 댓글이 숨겨졌습니다` : `신고(${reason})가 접수되었습니다`);
+  toast(c.reports.length >= REPORT_LIMIT ? `신고(${reason})를 운영팀에 보냈습니다. 신고가 쌓여 댓글이 숨겨졌습니다` : `신고(${reason})를 운영팀에 보냈습니다`);
 }
 function reportPost(id, reason) {
   S.postReports[id] = S.postReports[id] || [];
   if (!S.postReports[id].includes(ME)) S.postReports[id].push(ME);
-  openMenu = null; save(); keepScroll(render); toast(`신고(${reason})가 접수되었습니다`);
+  openMenu = null; save(); keepScroll(render); toast(`신고(${reason})를 운영팀에 보냈습니다`);
 }
 function delPost(id) {
   if (!confirmBox('글을 삭제할까요? 달린 댓글도 함께 보이지 않게 됩니다.')) return;
