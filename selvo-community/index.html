@@ -225,7 +225,7 @@ const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
 const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
 function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
-const KEY = 'selvo-community-proto-v9';
+const KEY = 'selvo-community-proto-v10';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -234,7 +234,7 @@ const H = 3600e3, D = 24 * H;
 function seed() {
   const t = now();
   return {
-    me: { nick: '셀보셀러', agreed: false, joined: '셀보 8개월', restrictedUntil: null, medal: true, showMedal: true },
+    me: { nick: 'fashionpeople', agreed: false, joined: '셀보 8개월', restrictedUntil: null, medal: true, showMedal: true },
     users: {
       ops: { nick: '셀보 운영팀', joined: '', staff: true },
       u1: { nick: '새벽발송', joined: '셀보 6개월' },
@@ -706,7 +706,7 @@ function viewMyPage() {
         <div class="small" style="font-size:13px; margin-bottom:14px">커뮤니티에서는 실명과 eBay 아이디 대신 여기서 정한 닉네임만 보입니다.</div>
         <div class="frow"><div class="k">닉네임</div><div class="v">
           <div class="nickedit"><input id="nk" maxlength="12" value="${esc(S.me.nick)}" style="width:240px"><button class="btn main sm" onclick="saveNick()">저장</button></div>
-          <div class="ferr" id="nkerr"></div><div class="small">2~12자, 다른 셀러와 겹치지 않게 정해 주세요</div></div></div>
+          <div class="ferr" id="nkerr"></div><div class="small">처음에는 가입 이메일의 @ 앞부분으로 정해집니다. 2~12자, 다른 셀러와 겹치지 않게 바꿔 주세요</div></div></div>
         <div class="frow"><div class="k">탑셀러</div><div class="v">
           ${S.me.medal ? `<div style="display:flex; gap:8px; align-items:center; font-size:14px">${topBadge(true)} <span class="muted">· 이번 달 탑셀러입니다</span></div>
           <label class="vchk" style="margin-top:10px"><input type="checkbox" ${S.me.showMedal ? 'checked' : ''} onchange="S.me.showMedal=this.checked; save(); render(); toast(this.checked ? '탑셀러 메달을 표시합니다' : '탑셀러 메달을 숨깁니다')">커뮤니티에서 닉네임 옆에 탑셀러 메달 표시</label>` : '<span class="muted">이번 달은 탑셀러가 아닙니다</span>'}
