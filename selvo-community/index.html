@@ -389,7 +389,6 @@ function viewList() {
         <input class="search" id="q" placeholder="제목·내용 검색">
       </div>
     </div>
-    ${LV.tag === POPULAR ? `<div class="popnote">좋아요 ${LIKE_GOAL}개 이상 받은 글을 모았습니다. 올라온 지 ${POP_DAYS}일이 지난 인기글은 여기에서만 보입니다.</div>` : ''}
     <div class="grid">
       <div class="card list" id="list">${listItems()}</div>
       <div class="side">
