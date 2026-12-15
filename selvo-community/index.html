@@ -371,7 +371,6 @@ function setTag(t) { if (t === POPULAR) LV.sort = 'new'; LV.tag = t; render(); }
 function setSort(s) { LV.sort = s; render(); }
 
 function viewList() {
-  const best = S.posts.filter(p => !p.deleted && p.tag !== NOTICE && !postHidden(p) && now() - p.at < 7 * D).sort((a, b) => b.likes.length - a.likes.length).slice(0, 3);
   const mine = S.posts.filter(p => p.author === ME && !p.deleted).length;
   const myC = S.comments.filter(c => c.author === ME && !c.deleted).length;
   const myHot = S.posts.filter(p => p.author === ME && !p.deleted && hot(p.likes.length)).length + S.comments.filter(c => c.author === ME && !c.deleted && hot(c.likes.length)).length;
@@ -392,8 +391,6 @@ function viewList() {
     <div class="grid">
       <div class="card list" id="list">${listItems()}</div>
       <div class="side">
-        <div class="card"><h3>이번 주 베스트</h3>
-          ${best.map((p, i) => `<div class="best" onclick="location.hash='#/post/${p.id}'"><i>${i + 1}</i><span>${esc(p.title)}</span></div>`).join('')}</div>
         <div class="card"><h3>내 활동</h3>
           <div class="stat"><span>내가 쓴 글</span><b>${mine}</b></div>
           <div class="stat"><span>내가 쓴 댓글</span><b>${myC}</b></div>
