@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>셀보 커뮤니티 시안</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; background: #f7f8fa; color: #1f2937; font-size: 14px; }
+button, input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: none; }
+a { color: inherit; text-decoration: none; cursor: pointer; }
+
+.gnb { height: 58px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; padding: 0 24px; gap: 4px; position: sticky; top: 0; z-index: 20; }
+.logo { font-weight: 800; font-size: 20px; color: #16a34a; margin-right: 22px; letter-spacing: -0.5px; }
+.menu { padding: 7px 12px; border-radius: 7px; color: #374151; white-space: nowrap; }
+.menu:hover { background: #f3f4f6; }
+.menu.on { background: #e8f6ec; color: #15803d; font-weight: 700; }
+.newdot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #e03131; margin-left: 4px; vertical-align: top; }
+.gnb .right { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 13px; }
+.acct { border: 1px solid #d1d5db; border-radius: 7px; padding: 5px 10px; }
+
+.btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #d1d5db; background: #fff; border-radius: 7px; padding: 7px 14px; font-size: 13px; color: #374151; white-space: nowrap; }
+.btn:hover { background: #f9fafb; }
+.btn.main { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 700; }
+.btn.main:hover { background: #15803d; }
+.btn.main:disabled { background: #a7d8b6; border-color: #a7d8b6; cursor: not-allowed; }
+.btn.sm { padding: 4px 10px; font-size: 12px; }
+.btn.danger { color: #c92a2a; }
+
+.page { max-width: 1180px; margin: 0 auto; padding: 26px 30px 60px; }
+.col { max-width: 820px; margin: 0 auto; }
+.title-row { display: flex; align-items: flex-end; margin-bottom: 18px; gap: 12px; }
+.title-row h1 { font-size: 24px; }
+.title-row p { color: #6b7280; font-size: 13px; margin-top: 4px; }
+.title-row .btn { margin-left: auto; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; }
+.muted { color: #6b7280; }
+.tag { font-size: 12px; color: #4b5563; font-weight: 700; }
+.tag.notice { color: #15803d; }
+
+.tabs { display: flex; gap: 4px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.tab { padding: 6px 13px; border-radius: 16px; color: #4b5563; border: 1px solid transparent; font-size: 13px; }
+.tab:hover { background: #eef0f2; }
+.tab.on { border-color: #1f2937; color: #111827; font-weight: 700; background: none; }
+.tools { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.sort button { color: #6b7280; font-size: 13px; padding: 2px 2px; }
+.sort button.on { color: #111827; font-weight: 700; }
+.search { width: 200px; border: 1px solid #d1d5db; border-radius: 7px; padding: 6px 10px; font-size: 13px; background: #fff; }
+
+.grid { display: flex; gap: 20px; align-items: flex-start; }
+.list { flex: 1; min-width: 0; }
+.row { display: flex; gap: 14px; padding: 15px 18px; border-bottom: 1px solid #f0f1f3; cursor: pointer; }
+.row:hover { background: #fafbfc; }
+.row:last-child { border-bottom: none; }
+.vote { width: 46px; flex: none; text-align: center; color: #6b7280; font-size: 12px; padding-top: 2px; }
+.vote .n { font-size: 16px; font-weight: 700; color: #111827; display: block; }
+.body { flex: 1; min-width: 0; }
+.body .t { font-size: 15px; font-weight: 700; margin: 2px 0 3px; }
+.body .p { font-size: 13px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { font-size: 12px; color: #9ca3af; margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; }
+.meta .nick { color: #4b5563; }
+.done { color: #15803d; font-weight: 700; }
+.pinned { background: #fafbfc; }
+.empty { padding: 40px; text-align: center; color: #9ca3af; }
+
+.side { width: 300px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.side .card { padding: 16px 18px; }
+.side h3 { font-size: 14px; margin-bottom: 10px; }
+.best { font-size: 13px; padding: 6px 0; display: flex; gap: 8px; cursor: pointer; }
+.best:hover { color: #15803d; }
+.best i { font-style: normal; font-weight: 800; color: #9ca3af; width: 12px; flex: none; }
+.best span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; color: #4b5563; }
+.stat b { color: #111827; }
+.small { font-size: 12px; color: #9ca3af; line-height: 1.5; }
+.link { font-size: 13px; color: #374151; text-decoration: underline; }
+
+.back { font-size: 13px; color: #6b7280; margin-bottom: 12px; display: inline-block; }
+.post { padding: 26px 30px; }
+.post h1 { font-size: 22px; margin: 4px 0 10px; }
+.who { font-size: 13px; color: #6b7280; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.who b { color: #111827; }
+.badge { font-size: 11px; border: 1px solid #d1d5db; border-radius: 4px; padding: 1px 6px; color: #4b5563; }
+.text { font-size: 15px; line-height: 1.8; margin: 20px 0; white-space: pre-wrap; word-break: break-word; }
+.acts { display: flex; gap: 8px; align-items: center; }
+.up { border: 1px solid #d1d5db; color: #374151; border-radius: 7px; padding: 7px 16px; font-weight: 700; background: #fff; }
+.up.on { border-color: #16a34a; color: #15803d; background: #f3fbf5; }
+.acts .r { margin-left: auto; display: flex; gap: 8px; position: relative; }
+.pop { position: absolute; right: 0; top: 36px; width: 190px; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.08); padding: 6px 0; z-index: 10; }
+.pop .h { color: #9ca3af; font-size: 12px; padding: 6px 14px 4px; }
+.pop button { display: block; width: 100%; text-align: left; padding: 8px 14px; font-size: 13px; }
+.pop button:hover { background: #f3f4f6; }
+
+.cmts { margin-top: 18px; padding: 20px 30px 24px; }
+.cmts h3 { font-size: 15px; margin-bottom: 14px; }
+.cinput { border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 8px 8px 14px; display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; background: #fff; }
+.cinput textarea { flex: 1; border: none; outline: none; resize: none; height: 40px; line-height: 1.6; padding-top: 2px; }
+.ferr { color: #e03131; font-size: 12.5px; margin: 4px 0 10px; min-height: 0; }
+.c { padding: 14px 0; border-top: 1px solid #f0f1f3; }
+.c .h { font-size: 13px; color: #6b7280; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.c .h b { color: #111827; }
+.c .t { font-size: 14px; line-height: 1.7; margin: 6px 0; white-space: pre-wrap; word-break: break-word; }
+.c .f { font-size: 12px; color: #9ca3af; display: flex; gap: 14px; align-items: center; position: relative; }
+.c .f button { color: #6b7280; font-size: 12px; }
+.c .f button.on { color: #15803d; font-weight: 700; }
+.picked { border: 1.5px solid #16a34a; border-radius: 8px; padding: 12px 16px 4px; margin: 8px 0 6px; background: #fbfefc; }
+.picked .lbl { color: #15803d; font-weight: 700; font-size: 12px; }
+.picked .c { border-top: none; padding-top: 4px; }
+.reply { margin-left: 34px; border-left: 2px solid #eef0f2; padding-left: 14px; border-top: none; padding-bottom: 4px; }
+.adopt { border: 1px solid #16a34a !important; color: #15803d !important; border-radius: 6px; padding: 3px 10px; font-weight: 700; }
+.hidden { color: #9ca3af; font-size: 13px; background: #f7f8fa; border-radius: 6px; padding: 10px 12px; margin: 6px 0; }
+.rbox { margin: 8px 0 0 34px; }
+
+.form { padding: 26px 30px; }
+.form h1 { font-size: 20px; margin-bottom: 18px; }
+.lab { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.lab .req { color: #e03131; }
+.tg { border: 1px solid #d1d5db; border-radius: 16px; padding: 6px 14px; font-size: 13px; color: #4b5563; background: #fff; }
+.tg.on { border-color: #16a34a; color: #15803d; font-weight: 700; background: #f3fbf5; }
+.tgs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+.field { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 11px 14px; background: #fff; outline: none; }
+.field:focus { border-color: #16a34a; }
+.field.err { border-color: #e03131; }
+.cnt { text-align: right; color: #9ca3af; font-size: 12px; margin: 4px 0 14px; }
+textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
+.rules { border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; background: #fafbfc; margin: 6px 0 22px; }
+.rules ul { margin: 8px 0 10px 18px; font-size: 13px; color: #4b5563; line-height: 1.8; }
+.chk { font-size: 13px; display: flex; gap: 8px; align-items: center; font-weight: 700; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: #16a34a; }
+.foot { display: flex; justify-content: flex-end; gap: 8px; }
+.badword { background: #ffe3e3; color: #c92a2a; border-radius: 3px; padding: 0 3px; font-weight: 700; }
+.errbox { color: #e03131; font-size: 12.5px; margin: 6px 0 12px; line-height: 1.7; }
+
+.mytop { padding: 22px 26px; display: flex; gap: 24px; align-items: center; margin-bottom: 18px; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; background: #e8f6ec; color: #15803d; font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center; flex: none; }
+.mytop .nm { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.mytop .nums { margin-left: auto; display: flex; gap: 28px; text-align: center; }
+.mytop .nums b { display: block; font-size: 20px; }
+.mytop .nums span { font-size: 12px; color: #6b7280; }
+.nickedit { display: flex; gap: 6px; align-items: center; }
+.nickedit input { border: 1px solid #d1d5db; border-radius: 7px; padding: 6px 10px; width: 180px; }
+.mytabs { display: flex; gap: 0; border-bottom: 1px solid #e5e7eb; margin-bottom: 0; padding: 0 18px; }
+.mytab { padding: 13px 16px; color: #6b7280; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.mytab.on { color: #111827; font-weight: 700; border-color: #111827; }
+.mrow { padding: 14px 18px; border-bottom: 1px solid #f0f1f3; display: flex; gap: 12px; align-items: center; }
+.mrow:last-child { border-bottom: none; }
+.mrow .body { cursor: pointer; }
+.mrow .ops { display: flex; gap: 6px; flex: none; }
+
+.toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 11px 18px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
+.toast.on { opacity: 1; }
+.banner { background: #fff8e6; border-bottom: 1px solid #f5e1a4; color: #7a5b00; font-size: 12.5px; padding: 8px 24px; display: flex; gap: 12px; align-items: center; }
+.banner button { text-decoration: underline; color: #7a5b00; font-size: 12.5px; }
+.block { border: 1px solid #e5e7eb; background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; }
+.block .t { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.block .s { font-size: 13px; color: #6b7280; line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .grid { flex-direction: column; } .side { width: 100%; }
+  .gnb { overflow-x: auto; } .gnb .right { display: none; }
+  .tools { margin-left: 0; width: 100%; } .search { flex: 1; }
+  .mytop { flex-wrap: wrap; } .mytop .nums { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="banner">시안입니다. 작성한 글과 댓글은 이 브라우저에만 저장됩니다. <button onclick="resetAll()">처음 상태로 되돌리기</button></div>
+<nav class="gnb">
+  <span class="logo">selvo</span>
+  <a class="menu" onclick="notYet()">상품목록</a><a class="menu" onclick="notYet()">주문/송장</a><a class="menu" onclick="notYet()">작업 현황</a><a class="menu" onclick="notYet()">마진·배송비 계산기</a><a class="menu" onclick="notYet()">요금제</a>
+  <a class="menu on" href="#/">커뮤니티<span class="newdot"></span></a>
+  <div class="right"><span class="acct">@fashion_people ▾</span><span>김연수</span><a class="btn sm" href="#/me">마이페이지</a></div>
+</nav>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+const TAGS = ['질문', '정보·속보', '소싱', '배송·통관', '자유', '기능건의'];
+const BAD = ['시발', '씨발', 'ㅅㅂ', '병신', 'ㅂㅅ', '개새끼', '좆', '지랄', '꺼져', '미친놈', '미친년'];
+const REPORT_LIMIT = 3;
+const KEY = 'selvo-community-proto-v1';
+const ME = 'me';
+
+function now() { return Date.now(); }
+const H = 3600e3, D = 24 * H;
+
+function seed() {
+  const t = now();
+  return {
+    me: { nick: '셀보셀러', agreed: false, joined: '셀보 8개월', restrictedUntil: null },
+    users: {
+      ops: { nick: '셀보 운영팀', joined: '' },
+      u1: { nick: '새벽발송', joined: '셀보 6개월' },
+      u2: { nick: '포장장인', joined: '셀보 1년' },
+      u3: { nick: 'kpop박스', joined: '셀보 4개월' },
+      u4: { nick: '레고왕', joined: '셀보 9개월' },
+      u5: { nick: '서울셀러', joined: '셀보 1개월' }
+    },
+    seq: 100,
+    posts: [
+      { id: 1, author: 'ops', tag: '공지', pinned: true, title: '12월 2주차 eBay 마켓 브리핑', body: '이번 주 eBay 공지, 배송 요금 변경, 커뮤니티에서 많이 언급된 이슈를 정리했습니다.\n\n1. 연말 배송 지연 문의가 늘고 있습니다. 미국행은 여유 있게 안내해 주세요.\n2. EMS 프리미엄 일부 국가 요금이 바뀌었습니다. 셀보 배송비 카드에는 반영되어 있습니다.\n3. 이번 주 커뮤니티 인기 주제: 시즌그리팅 소싱, K-Packet 지연 대응', at: t - 6 * H, likes: [], views: 512 },
+      { id: 2, author: 'u1', tag: '질문', title: '요즘 미국행 K-Packet 배송 다들 얼마나 걸리세요?', body: '이번 달 들어 트래킹이 멈춘 건이 몇 개 있어서요.\n보통 2주 안에 도착했는데 지금 3주째인 건도 있습니다. 다른 분들도 비슷한지, 구매자한테는 어떻게 안내하시는지 궁금합니다.', at: t - 2 * H, likes: ['u2','u3','u4','x1','x2','x3','x4','x5','x6','x7','x8','x9','x10','x11','x12','x13','x14','x15','x16','x17','x18','x19','x20','x21','x22','x23','x24','x25','x26','x27','x28','x29','x30','x31','x32','x33','x34','x35','x36','x37','x38','x39'], views: 214, adopted: 11 },
+      { id: 3, author: 'u3', tag: '소싱', title: '연말 시즌그리팅, 올해 반응 공유합니다', body: '작년보다 문의가 빨리 들어오네요. 미국, 필리핀, 브라질 순서로 많이 나가고 있습니다.\n예약판매로 먼저 올려두고 입고되면 발송하는 방식으로 하고 있어요.', at: t - 5 * H, likes: Array.from({length: 35}, (_, i) => 'y' + i), views: 188 },
+      { id: 4, author: 'u2', tag: '배송·통관', title: 'EMS 프리미엄 호주 요금 바뀐 거 보셨나요', body: '셀보 배송비 카드에도 반영됐는지 확인해 봤는데 반영되어 있네요. 기존에 올려둔 리스팅 가격은 한번 점검해 보시는 게 좋겠습니다.', at: t - 1 * D, likes: Array.from({length: 21}, (_, i) => 'z' + i), views: 120 },
+      { id: 5, author: 'u4', tag: '기능건의', title: '주문/송장에서 여러 건 한 번에 출력되면 좋겠어요', body: '하루 30건 넘어가면 하나씩 누르는 게 꽤 걸립니다. 체크박스로 골라서 한 번에 출력되면 좋겠어요.', at: t - 1 * D - 3 * H, likes: Array.from({length: 17}, (_, i) => 'w' + i), views: 96 },
+      { id: 6, author: 'u5', tag: '자유', title: '드디어 첫 판매 했습니다', body: '리스팅 올리고 3주 만이네요. 포장할 때 손이 떨렸습니다 ㅎㅎ\n다들 첫 판매 때 기억나시나요?', at: t - 2 * D, likes: Array.from({length: 12}, (_, i) => 'v' + i), views: 143 }
+    ],
+    comments: [
+      { id: 11, postId: 2, author: 'u2', parent: null, body: '저도 이번 달 3건 정도 멈췄다가 4주차에 다 풀렸어요. 구매자한테는 트래킹 화면 캡처 보내면서 연말이라 지연된다고 먼저 메시지 보내니까 분쟁은 없었습니다.', at: t - 1 * H, likes: Array.from({length: 18}, (_, i) => 'a' + i), reports: [] },
+      { id: 12, postId: 2, author: 'u3', parent: null, body: '급한 건은 EMS로 바꿔 보내고 있어요. 단가 차이가 크지 않은 상품만요.', at: t - 40 * 60e3, likes: Array.from({length: 7}, (_, i) => 'b' + i), reports: [] },
+      { id: 13, postId: 2, author: 'u1', parent: 12, body: 'EMS로 바꾸면 배송비 차이 얼마나 나세요?', at: t - 30 * 60e3, likes: ['c1'], reports: [] },
+      { id: 14, postId: 2, author: 'u4', parent: null, body: '여기 댓글로 저희 배송대행 홍보합니다~ 최저가 보장 카톡 주세요', at: t - 20 * 60e3, likes: [], reports: ['r1', 'r2'] },
+      { id: 15, postId: 6, author: 'u2', parent: null, body: '축하드려요! 첫 판매 때 포장만 30분 했던 기억이 나네요.', at: t - 1 * D, likes: Array.from({length: 5}, (_, i) => 'd' + i), reports: [] },
+      { id: 16, postId: 3, author: 'u1', parent: null, body: '예약판매로 올리실 때 발송 기한은 며칠로 잡으세요?', at: t - 3 * H, likes: ['e1', 'e2'], reports: [] }
+    ],
+    postReports: {}
+  };
+}
+
+let S;
+function load() {
+  try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : seed(); } catch (e) { S = seed(); }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function resetAll() { S = seed(); save(); location.hash = '#/'; render(); toast('처음 상태로 되돌렸습니다'); }
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function nick(id) { return id === ME ? S.me.nick : (S.users[id] ? S.users[id].nick : '알 수 없음'); }
+function joined(id) { return id === ME ? S.me.joined : (S.users[id] ? S.users[id].joined : ''); }
+function ago(at) {
+  const d = now() - at;
+  if (d < 60e3) return '방금 전';
+  if (d < H) return Math.floor(d / 60e3) + '분 전';
+  if (d < D) return Math.floor(d / H) + '시간 전';
+  if (d < 2 * D) return '어제';
+  if (d < 7 * D) return Math.floor(d / D) + '일 전';
+  const x = new Date(at); return (x.getMonth() + 1) + '월 ' + x.getDate() + '일';
+}
+function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
+function notYet() { toast('시안에서는 커뮤니티 메뉴만 동작합니다'); }
+function findBad(text) { return BAD.filter(w => text.includes(w)); }
+function markBad(text, words) {
+  let h = esc(text);
+  words.forEach(w => { h = h.split(esc(w)).join('<span class="badword">' + esc(w) + '</span>'); });
+  return h;
+}
+function restricted() { return S.me.restrictedUntil && S.me.restrictedUntil > now(); }
+function cmtCount(postId) { return S.comments.filter(c => c.postId === postId && !c.deleted).length; }
+function score(p) { const age = (now() - p.at) / H; return (p.likes.length + cmtCount(p.id) * 2) / Math.pow(age + 2, 0.8); }
+function postHidden(p) { return (S.postReports[p.id] || []).length >= REPORT_LIMIT; }
+
+/* ---------- state for list view ---------- */
+let LV = { tag: '전체', sort: 'hot', q: '' };
+
+function render() {
+  const h = location.hash || '#/';
+  const app = document.getElementById('app');
+  window.scrollTo(0, 0);
+  let m;
+  if ((m = h.match(/^#\/post\/(\d+)/))) app.innerHTML = viewPost(+m[1]);
+  else if ((m = h.match(/^#\/edit\/(\d+)/))) app.innerHTML = viewWrite(+m[1]);
+  else if (h.startsWith('#/write')) app.innerHTML = viewWrite();
+  else if ((m = h.match(/^#\/me(?:\/(\w+))?/))) app.innerHTML = viewMe(m[1] || 'posts');
+  else app.innerHTML = viewList();
+  afterRender();
+}
+function afterRender() {
+  const s = document.getElementById('q');
+  if (s) { s.value = LV.q; s.oninput = e => { LV.q = e.target.value; renderListOnly(); }; }
+}
+
+/* ---------- list ---------- */
+function postRow(p) {
+  return `<div class="row ${p.pinned ? 'pinned' : ''}" onclick="location.hash='#/post/${p.id}'">
+    <div class="vote">${p.pinned ? '<span class="n">📌</span>' : `<span class="n">${p.likes.length}</span>추천`}</div>
+    <div class="body"><span class="tag ${p.pinned ? 'notice' : ''}">${esc(p.tag)}</span>
+      <div class="t">${esc(p.title)}</div><div class="p">${esc(p.body.replace(/\n/g, ' '))}</div>
+      <div class="meta"><span class="nick">${esc(nick(p.author))}</span><span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${p.adopted ? '<span class="done">✔ 답변 채택</span>' : ''}</div>
+    </div></div>`;
+}
+function listItems() {
+  let ps = S.posts.filter(p => !p.deleted && !postHidden(p));
+  const pinned = ps.filter(p => p.pinned);
+  ps = ps.filter(p => !p.pinned);
+  if (LV.tag !== '전체') ps = ps.filter(p => p.tag === LV.tag);
+  if (LV.q.trim()) { const q = LV.q.trim(); ps = ps.filter(p => p.title.includes(q) || p.body.includes(q)); }
+  ps.sort(LV.sort === 'hot' ? (a, b) => score(b) - score(a) : (a, b) => b.at - a.at);
+  const top = (LV.tag === '전체' && !LV.q.trim()) ? pinned : [];
+  const all = top.concat(ps);
+  return all.length ? all.map(postRow).join('') : '<div class="empty">글이 없습니다</div>';
+}
+function renderListOnly() { const el = document.getElementById('list'); if (el) el.innerHTML = listItems(); }
+function setTag(t) { LV.tag = t; render(); }
+function setSort(s) { LV.sort = s; render(); }
+
+function viewList() {
+  const best = S.posts.filter(p => !p.deleted && !p.pinned && !postHidden(p) && now() - p.at < 7 * D).sort((a, b) => b.likes.length - a.likes.length).slice(0, 3);
+  const mine = S.posts.filter(p => p.author === ME && !p.deleted).length;
+  const myC = S.comments.filter(c => c.author === ME && !c.deleted).length;
+  const myAdopted = S.posts.filter(p => p.adopted && S.comments.find(c => c.id === p.adopted && c.author === ME)).length;
+  return `<div class="page">
+    <div class="title-row"><div><h1>커뮤니티</h1><p>셀러끼리 묻고 답하는 곳</p></div>
+      <button class="btn main" onclick="goWrite()">글쓰기</button></div>
+    <div class="tabs">
+      ${['전체'].concat(TAGS).map(t => `<button class="tab ${LV.tag === t ? 'on' : ''}" onclick="setTag('${t}')">${t}</button>`).join('')}
+      <div class="tools">
+        <span class="sort"><button class="${LV.sort === 'hot' ? 'on' : ''}" onclick="setSort('hot')">인기순</button> · <button class="${LV.sort === 'new' ? 'on' : ''}" onclick="setSort('new')">최신순</button></span>
+        <input class="search" id="q" placeholder="제목·내용 검색">
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card list" id="list">${listItems()}</div>
+      <div class="side">
+        <div class="card"><h3>이번 주 베스트</h3>
+          ${best.map((p, i) => `<div class="best" onclick="location.hash='#/post/${p.id}'"><i>${i + 1}</i><span>${esc(p.title)}</span></div>`).join('')}
+          <div class="small" style="margin-top:8px">매주 월요일 운영팀이 선정합니다</div></div>
+        <div class="card"><h3>내 활동</h3>
+          <div class="stat"><span>내가 쓴 글</span><b>${mine}</b></div>
+          <div class="stat"><span>내가 쓴 댓글</span><b>${myC}</b></div>
+          <div class="stat"><span>채택된 답변</span><b>${myAdopted}</b></div>
+          <a class="link" href="#/me" style="display:inline-block; margin-top:8px">내 활동 전체 보기</a></div>
+        <div class="card"><a class="link" onclick="showRules()">커뮤니티 이용 규칙</a></div>
+      </div>
+    </div></div>`;
+}
+
+/* ---------- post detail ---------- */
+let openMenu = null; // 'post' or comment id
+let replyTo = null;
+let editC = null;
+
+function viewPost(id) {
+  const p = S.posts.find(x => x.id === id && !x.deleted);
+  if (!p) return `<div class="page"><div class="col"><a class="back" href="#/">← 목록으로</a><div class="card empty">삭제되었거나 없는 글입니다</div></div></div>`;
+  if (!viewPost.seen) viewPost.seen = {};
+  if (!viewPost.seen[id]) { viewPost.seen[id] = 1; p.views = (p.views || 0) + 1; save(); }
+  const liked = p.likes.includes(ME);
+  const isMine = p.author === ME;
+  const roots = S.comments.filter(c => c.postId === id && !c.parent && !c.deleted);
+  const adopted = p.adopted ? roots.find(c => c.id === p.adopted) : null;
+  const others = roots.filter(c => !adopted || c.id !== adopted.id).sort((a, b) => a.at - b.at);
+  const canAdopt = isMine && p.tag === '질문' && !p.adopted;
+  const myPostReported = (S.postReports[id] || []).includes(ME);
+  return `<div class="page"><div class="col">
+    <a class="back" href="#/">← 목록으로</a>
+    <div class="card post">
+      <span class="tag ${p.pinned ? 'notice' : ''}">${esc(p.tag)}</span>
+      <h1>${esc(p.title)}</h1>
+      <div class="who"><b>${esc(nick(p.author))}</b>${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span></div>
+      <div class="text">${esc(p.body)}</div>
+      <div class="acts">
+        <button class="up ${liked ? 'on' : ''}" onclick="likePost(${id})">👍 추천 ${p.likes.length}</button>
+        <div class="r">
+          <button class="btn sm" onclick="copyLink()">링크 복사</button>
+          ${isMine ? `<button class="btn sm" onclick="location.hash='#/edit/${id}'">수정</button><button class="btn sm danger" onclick="delPost(${id})">삭제</button>`
+                   : `<button class="btn sm" onclick="toggleMenu('post')">⋯</button>`}
+          ${openMenu === 'post' ? reportPop(`reportPost(${id}, this.dataset.r)`, myPostReported) : ''}
+        </div>
+      </div>
+    </div>
+    <div class="card cmts">
+      <h3>댓글 ${cmtCount(id)}</h3>
+      ${commentInput('root')}
+      ${adopted ? `<div class="picked"><div class="lbl">✔ 작성자가 채택한 답변</div>${commentBlock(adopted, p, false)}</div>` : ''}
+      ${others.map(c => commentBlock(c, p, canAdopt)).join('')}
+    </div>
+  </div></div>`;
+}
+function reportPop(handler, already) {
+  if (already) return `<div class="pop"><div class="h">이미 신고한 글입니다</div></div>`;
+  return `<div class="pop"><div class="h">신고하기</div>${['욕설·비방', '홍보·광고', '도배·같은 글 반복', '기타'].map(r => `<button data-r="${r}" onclick="${handler}">${r}</button>`).join('')}</div>`;
+}
+function commentInput(key, parentId) {
+  if (restricted()) return key === 'root' ? restrictBox() : '';
+  return `<div class="cinput"><textarea id="ci-${key}" placeholder="${parentId ? '답글을 남겨주세요' : '댓글을 남겨주세요'}"></textarea>
+    <button class="btn main sm" style="margin-top:4px" onclick="addComment('${key}', ${parentId || 'null'})">등록</button></div>
+    <div class="ferr" id="ce-${key}"></div>`;
+}
+function commentBlock(c, p, canAdopt) {
+  const hidden = c.reports.length >= REPORT_LIMIT;
+  const mine = c.author === ME;
+  const replies = S.comments.filter(r => r.parent === c.id && !r.deleted).sort((a, b) => a.at - b.at);
+  const body = hidden ? `<div class="hidden">신고가 접수되어 운영팀이 확인 중인 댓글입니다.</div>` : `
+    <div class="h"><b>${esc(nick(c.author))}</b>${joined(c.author) ? `<span class="badge">${joined(c.author)}</span>` : ''}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span></div>
+    ${editC === c.id ? editBox(c) : `<div class="t">${esc(c.body)}</div>`}
+    <div class="f">
+      <button class="${c.likes.includes(ME) ? 'on' : ''}" onclick="likeC(${c.id})">👍 ${c.likes.length}</button>
+      <button onclick="toggleReply(${c.id})">답글</button>
+      ${canAdopt && !mine ? `<button class="adopt" onclick="adopt(${p.id}, ${c.id})">채택하기</button>` : ''}
+      ${mine ? `<button onclick="startEditC(${c.id})">수정</button><button onclick="delC(${c.id})">삭제</button>` : `<button onclick="toggleMenu(${c.id})">신고</button>`}
+      ${openMenu === c.id ? reportPop(`reportC(${c.id}, this.dataset.r)`, c.reports.includes(ME)) : ''}
+    </div>`;
+  return `<div class="c">${body}
+    ${replies.map(r => replyBlock(r, p)).join('')}
+    ${replyTo === c.id ? `<div class="rbox">${commentInput('r' + c.id, c.id)}</div>` : ''}
+  </div>`;
+}
+function replyBlock(r, p) {
+  const hidden = r.reports.length >= REPORT_LIMIT;
+  const mine = r.author === ME;
+  if (hidden) return `<div class="c reply"><div class="hidden">신고가 접수되어 운영팀이 확인 중인 댓글입니다.</div></div>`;
+  return `<div class="c reply">
+    <div class="h"><b>${esc(nick(r.author))}</b>${r.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(r.at)}</span></div>
+    ${editC === r.id ? editBox(r) : `<div class="t">${esc(r.body)}</div>`}
+    <div class="f"><button class="${r.likes.includes(ME) ? 'on' : ''}" onclick="likeC(${r.id})">👍 ${r.likes.length}</button>
+      ${mine ? `<button onclick="startEditC(${r.id})">수정</button><button onclick="delC(${r.id})">삭제</button>` : `<button onclick="toggleMenu(${r.id})">신고</button>`}
+      ${openMenu === r.id ? reportPop(`reportC(${r.id}, this.dataset.r)`, r.reports.includes(ME)) : ''}
+    </div></div>`;
+}
+function editBox(c) {
+  return `<div class="cinput" style="margin:6px 0"><textarea id="ce-edit">${esc(c.body)}</textarea>
+    <div style="display:flex; flex-direction:column; gap:4px"><button class="btn main sm" onclick="saveEditC(${c.id})">저장</button><button class="btn sm" onclick="editC=null; render()">취소</button></div></div>
+    <div class="ferr" id="ce-editerr"></div>`;
+}
+function restrictBox() {
+  const d = new Date(S.me.restrictedUntil);
+  return `<div class="block"><div class="t">${d.getMonth() + 1}월 ${d.getDate()}일까지 커뮤니티 글쓰기와 댓글이 제한됩니다</div>
+    <div class="s">이용 규칙 위반(욕설·비방)이 확인되었습니다. 글 읽기와 셀보의 다른 기능은 그대로 쓸 수 있습니다.</div>
+    <div style="margin-top:10px; display:flex; gap:8px"><button class="btn sm" onclick="showRules()">이용 규칙 보기</button><button class="btn sm" onclick="S.me.restrictedUntil=null; save(); render(); toast('시안용: 제한을 풀었습니다')">시안용: 제한 풀기</button></div></div>`;
+}
+
+function curPostId() { const m = (location.hash || '').match(/^#\/post\/(\d+)/); return m ? +m[1] : null; }
+function likePost(id) {
+  const p = S.posts.find(x => x.id === id);
+  if (p.author === ME) { toast('내 글에는 추천할 수 없습니다'); return; }
+  const i = p.likes.indexOf(ME); if (i >= 0) p.likes.splice(i, 1); else p.likes.push(ME);
+  save(); keepScroll(render);
+}
+function likeC(id) {
+  const c = S.comments.find(x => x.id === id);
+  if (c.author === ME) { toast('내 댓글에는 추천할 수 없습니다'); return; }
+  const i = c.likes.indexOf(ME); if (i >= 0) c.likes.splice(i, 1); else c.likes.push(ME);
+  save(); keepScroll(render);
+}
+function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+function toggleMenu(k) { openMenu = openMenu === k ? null : k; keepScroll(render); }
+function toggleReply(id) { replyTo = replyTo === id ? null : id; keepScroll(render); setTimeout(() => { const t = document.getElementById('ci-r' + id); if (t) t.focus(); }, 0); }
+function copyLink() { try { navigator.clipboard.writeText(location.href); } catch (e) {} toast('링크를 복사했습니다'); }
+
+function ensureAgree(cb) {
+  if (S.me.agreed) return cb();
+  showRules(true, cb);
+}
+function addComment(key, parentId) {
+  const ta = document.getElementById('ci-' + key);
+  const err = document.getElementById('ce-' + key);
+  const text = ta.value.trim();
+  if (!text) { err.textContent = '내용을 입력해 주세요.'; return; }
+  const bad = findBad(text);
+  if (bad.length) { err.innerHTML = '사용할 수 없는 단어가 포함되어 있습니다: ' + bad.map(w => `<span class="badword">${esc(w)}</span>`).join(' ') + ' 고친 뒤 등록해 주세요.'; return; }
+  ensureAgree(() => {
+    S.comments.push({ id: ++S.seq, postId: curPostId(), author: ME, parent: parentId, body: text, at: now(), likes: [], reports: [] });
+    replyTo = null; save(); keepScroll(render); toast(parentId ? '답글을 등록했습니다' : '댓글을 등록했습니다');
+  });
+}
+function startEditC(id) { editC = id; keepScroll(render); }
+function saveEditC(id) {
+  const t = document.getElementById('ce-edit').value.trim();
+  const bad = findBad(t);
+  if (!t) return;
+  if (bad.length) { document.getElementById('ce-editerr').innerHTML = '사용할 수 없는 단어가 포함되어 있습니다: ' + bad.map(w => `<span class="badword">${esc(w)}</span>`).join(' '); return; }
+  S.comments.find(c => c.id === id).body = t; editC = null; save(); keepScroll(render); toast('수정했습니다');
+}
+function delC(id) {
+  if (!confirmBox('댓글을 삭제할까요?')) return;
+  const c = S.comments.find(x => x.id === id); c.deleted = true;
+  S.comments.filter(r => r.parent === id).forEach(r => r.deleted = true);
+  const p = S.posts.find(x => x.adopted === id); if (p) p.adopted = null;
+  save(); keepScroll(render); toast('삭제했습니다');
+}
+function adopt(pid, cid) {
+  if (!confirmBox('이 답변을 채택할까요? 채택은 한 번만 할 수 있고 바꿀 수 없습니다.')) return;
+  S.posts.find(p => p.id === pid).adopted = cid; save(); keepScroll(render); toast('답변을 채택했습니다');
+}
+function reportC(id, reason) {
+  const c = S.comments.find(x => x.id === id);
+  if (!c.reports.includes(ME)) c.reports.push(ME);
+  openMenu = null; save(); keepScroll(render);
+  toast(c.reports.length >= REPORT_LIMIT ? `신고(${reason})가 접수되었습니다. 신고가 쌓여 댓글이 숨겨졌습니다` : `신고(${reason})가 접수되었습니다`);
+}
+function reportPost(id, reason) {
+  S.postReports[id] = S.postReports[id] || [];
+  if (!S.postReports[id].includes(ME)) S.postReports[id].push(ME);
+  openMenu = null; save(); keepScroll(render); toast(`신고(${reason})가 접수되었습니다`);
+}
+function delPost(id) {
+  if (!confirmBox('글을 삭제할까요? 달린 댓글도 함께 보이지 않게 됩니다.')) return;
+  S.posts.find(p => p.id === id).deleted = true; save();
+  location.hash = '#/me'; toast('삭제했습니다');
+}
+function confirmBox(msg) { return window.confirm(msg); }
+
+/* ---------- write ---------- */
+let W = null;
+function goWrite() { location.hash = '#/write'; }
+function viewWrite(editId) {
+  if (restricted()) return `<div class="page"><div class="col"><a class="back" href="#/">← 목록으로</a>${restrictBox()}</div></div>`;
+  const editing = editId ? S.posts.find(p => p.id === editId && p.author === ME && !p.deleted) : null;
+  if (editId && !editing) return `<div class="page"><div class="col"><div class="card empty">수정할 수 없는 글입니다</div></div></div>`;
+  if (!W || W.editId !== (editId || null)) W = editing ? { editId, tag: editing.tag, title: editing.title, body: editing.body } : { editId: null, tag: '', title: '', body: '' };
+  return `<div class="page"><div class="col">
+    <a class="back" onclick="history.back()">← 돌아가기</a>
+    <div class="card form">
+      <h1>${editing ? '글 수정' : '글쓰기'}</h1>
+      <div class="lab">태그 <span class="req">*</span></div>
+      <div class="tgs">${TAGS.map(t => `<button class="tg ${W.tag === t ? 'on' : ''}" onclick="W.tag='${t}'; keepScroll(render)">${t}</button>`).join('')}</div>
+      <div class="lab">제목 <span class="req">*</span></div>
+      <input class="field" id="wt" maxlength="60" placeholder="제목을 입력해 주세요" value="${esc(W.title)}" oninput="W.title=this.value; document.getElementById('wtc').textContent=this.value.length+' / 60'; chk()">
+      <div class="cnt" id="wtc">${W.title.length} / 60</div>
+      <div class="lab">내용 <span class="req">*</span></div>
+      <textarea class="field" id="wb" placeholder="자유롭게 써주세요" oninput="W.body=this.value; chk()">${esc(W.body)}</textarea>
+      <div class="errbox" id="werr"></div>
+      ${S.me.agreed ? '' : `<div class="rules"><div class="lab" style="margin:0">커뮤니티 이용 규칙</div>
+        <ul><li>욕설, 비방, 특정인 저격 금지</li><li>홍보·광고 글과 같은 글 반복 금지</li><li>어기면 경고, 7일 이용 제한, 영구 이용 제한 순으로 제재됩니다</li></ul>
+        <label class="chk"><input type="checkbox" id="wa" onchange="chk()"> 이용 규칙을 확인했고 동의합니다 <span class="muted" style="font-weight:400; font-size:12px">(처음 1회만)</span></label></div>`}
+      <div class="foot"><button class="btn" onclick="history.back()">취소</button><button class="btn main" id="wsub" onclick="submitPost()" disabled>${editing ? '수정 완료' : '등록'}</button></div>
+    </div></div></div>`;
+}
+function chk() {
+  const btn = document.getElementById('wsub'); if (!btn) return;
+  const t = (W.title || '').trim(), b = (W.body || '').trim();
+  const bad = findBad(t + ' ' + b);
+  const agreeOk = S.me.agreed || (document.getElementById('wa') && document.getElementById('wa').checked);
+  const err = document.getElementById('werr');
+  const wb = document.getElementById('wb'), wt = document.getElementById('wt');
+  wb.classList.toggle('err', findBad(b).length > 0); wt.classList.toggle('err', findBad(t).length > 0);
+  err.innerHTML = bad.length ? '사용할 수 없는 단어가 포함되어 있습니다: ' + [...new Set(bad)].map(w => `<span class="badword">${esc(w)}</span>`).join(' ') + '<br>고친 뒤 등록해 주세요.' : '';
+  btn.disabled = !(W.tag && t && b && agreeOk && !bad.length);
+}
+function submitPost() {
+  const t = W.title.trim(), b = W.body.trim();
+  if (!S.me.agreed) S.me.agreed = true;
+  let id;
+  if (W.editId) { const p = S.posts.find(x => x.id === W.editId); p.tag = W.tag; p.title = t; p.body = b; id = p.id; }
+  else { id = ++S.seq; S.posts.push({ id, author: ME, tag: W.tag, title: t, body: b, at: now(), likes: [], views: 0 }); }
+  const wasEdit = !!W.editId; W = null; save();
+  location.hash = '#/post/' + id; toast(wasEdit ? '수정했습니다' : '글을 등록했습니다');
+}
+
+/* ---------- my page ---------- */
+let nickEditing = false;
+function viewMe(tab) {
+  const myPosts = S.posts.filter(p => p.author === ME && !p.deleted).sort((a, b) => b.at - a.at);
+  const myCs = S.comments.filter(c => c.author === ME && !c.deleted).sort((a, b) => b.at - a.at);
+  const liked = S.posts.filter(p => !p.deleted && p.likes.includes(ME)).sort((a, b) => b.at - a.at);
+  const adoptedCnt = S.posts.filter(p => p.adopted && myCs.find(c => c.id === p.adopted)).length;
+  const likesGot = myPosts.reduce((s, p) => s + p.likes.length, 0) + myCs.reduce((s, c) => s + c.likes.length, 0);
+  let rows = '';
+  if (tab === 'posts') rows = myPosts.length ? myPosts.map(p => `<div class="mrow">
+      <div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
+      <div class="meta"><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span><span>조회 ${p.views || 0}</span>${p.adopted ? '<span class="done">✔ 답변 채택</span>' : (p.tag === '질문' ? '<span>채택 전</span>' : '')}</div></div>
+      <div class="ops"><button class="btn sm" onclick="location.hash='#/edit/${p.id}'">수정</button><button class="btn sm danger" onclick="delPost(${p.id})">삭제</button></div></div>`).join('')
+    : `<div class="empty">아직 쓴 글이 없습니다<br><button class="btn main" style="margin-top:12px" onclick="goWrite()">첫 글 쓰기</button></div>`;
+  if (tab === 'comments') rows = myCs.length ? myCs.map(c => { const p = S.posts.find(x => x.id === c.postId); const pd = !p || p.deleted; return `<div class="mrow">
+      <div class="body" onclick="${pd ? '' : `location.hash='#/post/${c.postId}'`}"><div class="t" style="font-weight:400; font-size:14px">${esc(c.body)}</div>
+      <div class="meta"><span>${pd ? '삭제된 글' : '원글: ' + esc(p.title)}</span><span>${ago(c.at)}</span><span>👍 ${c.likes.length}</span>${p && p.adopted === c.id ? '<span class="done">✔ 채택된 답변</span>' : ''}${c.reports.length >= REPORT_LIMIT ? '<span style="color:#e03131">신고로 숨김 처리됨</span>' : ''}</div></div>
+      <div class="ops"><button class="btn sm danger" onclick="delC(${c.id})">삭제</button></div></div>`; }).join('')
+    : '<div class="empty">아직 쓴 댓글이 없습니다</div>';
+  if (tab === 'liked') rows = liked.length ? liked.map(p => `<div class="mrow"><div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
+      <div class="meta"><span class="nick">${esc(nick(p.author))}</span><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span></div></div></div>`).join('')
+    : '<div class="empty">추천한 글이 없습니다</div>';
+  return `<div class="page"><div class="col">
+    <a class="back" href="#/">← 커뮤니티로</a>
+    <div class="card mytop">
+      <div class="avatar">${esc(S.me.nick.slice(0, 1))}</div>
+      <div>
+        ${nickEditing ? `<div class="nickedit"><input id="nk" maxlength="12" value="${esc(S.me.nick)}"><button class="btn main sm" onclick="saveNick()">저장</button><button class="btn sm" onclick="nickEditing=false; render()">취소</button></div><div class="ferr" id="nkerr"></div>`
+          : `<div class="nm">${esc(S.me.nick)} <button class="btn sm" onclick="nickEditing=true; render()">닉네임 변경</button></div>`}
+        <div class="small" style="margin-top:4px">${S.me.joined} · 커뮤니티에서는 닉네임만 보입니다</div>
+      </div>
+      <div class="nums"><div><b>${myPosts.length}</b><span>쓴 글</span></div><div><b>${myCs.length}</b><span>댓글</span></div><div><b>${likesGot}</b><span>받은 추천</span></div><div><b>${adoptedCnt}</b><span>채택된 답변</span></div></div>
+    </div>
+    <div class="card">
+      <div class="mytabs">
+        <a class="mytab ${tab === 'posts' ? 'on' : ''}" href="#/me/posts">내가 쓴 글 ${myPosts.length}</a>
+        <a class="mytab ${tab === 'comments' ? 'on' : ''}" href="#/me/comments">내가 쓴 댓글 ${myCs.length}</a>
+        <a class="mytab ${tab === 'liked' ? 'on' : ''}" href="#/me/liked">추천한 글 ${liked.length}</a>
+      </div>
+      ${rows}
+    </div>
+    <div class="small" style="margin-top:14px">시안용: <a class="link" style="font-size:12px" onclick="S.me.restrictedUntil=now()+7*D; save(); toast('7일 제한 상태로 바꿨습니다. 글쓰기를 눌러 보세요')">제재 상태 미리 보기</a></div>
+  </div></div>`;
+}
+function saveNick() {
+  const v = document.getElementById('nk').value.trim();
+  const err = document.getElementById('nkerr');
+  if (v.length < 2) { err.textContent = '2자 이상 입력해 주세요.'; return; }
+  if (findBad(v).length) { err.textContent = '사용할 수 없는 단어가 포함되어 있습니다.'; return; }
+  if (Object.values(S.users).some(u => u.nick === v)) { err.textContent = '이미 사용 중인 닉네임입니다.'; return; }
+  S.me.nick = v; nickEditing = false; save(); render(); toast('닉네임을 바꿨습니다');
+}
+
+/* ---------- rules modal ---------- */
+function showRules(needAgree, cb) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:40';
+  wrap.innerHTML = `<div class="card" style="width:460px;max-width:92vw;padding:24px 26px">
+    <div style="font-size:17px;font-weight:800;margin-bottom:10px">커뮤니티 이용 규칙</div>
+    <ul style="margin:0 0 14px 18px;font-size:13.5px;color:#4b5563;line-height:1.9">
+      <li>욕설, 비방, 특정인 저격 금지</li><li>홍보·광고 글과 같은 글 반복 금지</li><li>다른 셀러의 개인정보 공개 금지</li>
+      <li>어기면 경고, 7일 이용 제한, 영구 이용 제한 순으로 제재됩니다</li><li>제재는 커뮤니티에만 적용되고 셀보 다른 기능은 그대로 쓸 수 있습니다</li></ul>
+    <div style="display:flex;justify-content:flex-end;gap:8px">${needAgree ? '<button class="btn" id="rc">취소</button><button class="btn main" id="ra">동의하고 등록</button>' : '<button class="btn main" id="rc">닫기</button>'}</div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#rc').onclick = () => wrap.remove();
+  if (needAgree) wrap.querySelector('#ra').onclick = () => { S.me.agreed = true; save(); wrap.remove(); cb && cb(); };
+}
+
+document.addEventListener('click', e => {
+  if (openMenu !== null && !e.target.closest('.pop') && !e.target.closest('button')) { openMenu = null; keepScroll(render); }
+});
+window.addEventListener('hashchange', () => { openMenu = null; replyTo = null; editC = null; nickEditing = false; render(); });
+load(); render();
+</script>
+</body>
+</html>
