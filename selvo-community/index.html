@@ -148,6 +148,25 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 .mrow .body { cursor: pointer; }
 .mrow .ops { display: flex; gap: 6px; flex: none; }
 
+.thumb { width: 84px; height: 64px; flex: none; border-radius: 6px; object-fit: cover; border: 1px solid #e5e7eb; background: #f3f4f6; align-self: center; }
+.thumbwrap { position: relative; flex: none; align-self: center; }
+.thumbwrap .cnt2 { position: absolute; right: 4px; bottom: 4px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; border-radius: 4px; padding: 0 5px; }
+.gallery { display: flex; flex-direction: column; gap: 10px; margin: -4px 0 20px; }
+.gallery img { max-width: 100%; border-radius: 8px; border: 1px solid #e5e7eb; cursor: zoom-in; display: block; }
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: flex; align-items: center; justify-content: center; z-index: 60; cursor: zoom-out; }
+.lightbox img { max-width: 92vw; max-height: 90vh; border-radius: 6px; background: #fff; }
+.uploads { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 4px; }
+.up-item { width: 96px; height: 96px; position: relative; border-radius: 8px; overflow: hidden; border: 1px solid #e5e7eb; background: #f3f4f6; }
+.up-item img { width: 100%; height: 100%; object-fit: cover; }
+.up-item button { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 13px; line-height: 22px; }
+.up-item .first { position: absolute; left: 4px; top: 4px; background: #16a34a; color: #fff; font-size: 10px; border-radius: 4px; padding: 0 5px; }
+.up-add { width: 96px; height: 96px; border: 1.5px dashed #c4c9cf; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #6b7280; font-size: 12px; gap: 2px; cursor: pointer; background: #fff; }
+.up-add:hover { border-color: #16a34a; color: #15803d; }
+.up-add b { font-size: 22px; font-weight: 400; }
+.tier { font-size: 11px; color: #15803d; border: 1px solid #16a34a; border-radius: 4px; padding: 0 6px; font-weight: 700; white-space: nowrap; }
+.hotlbl { color: #c2410c; font-weight: 700; }
+.vchk { font-size: 13px; color: #4b5563; display: flex; gap: 5px; align-items: center; cursor: pointer; white-space: nowrap; }
+.vchk input { accent-color: #16a34a; }
 .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 11px 18px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
 .toast.on { opacity: 1; }
 .banner { background: #fff8e6; border-bottom: 1px solid #f5e1a4; color: #7a5b00; font-size: 12.5px; padding: 8px 24px; display: flex; gap: 12px; align-items: center; }
@@ -179,7 +198,9 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 const TAGS = ['질문', '정보·속보', '소싱', '배송·통관', '자유', '기능건의'];
 const BAD = ['시발', '씨발', 'ㅅㅂ', '병신', 'ㅂㅅ', '개새끼', '좆', '지랄', '꺼져', '미친놈', '미친년'];
 const REPORT_LIMIT = 3;
-const KEY = 'selvo-community-proto-v2';
+const LIKE_GOAL = 10;
+const TIERS = { t1: '월 1천만+', t3: '월 3천만+', t5: '월 5천만+' };
+const KEY = 'selvo-community-proto-v4';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -188,27 +209,28 @@ const H = 3600e3, D = 24 * H;
 function seed() {
   const t = now();
   return {
-    me: { nick: '셀보셀러', agreed: false, joined: '셀보 8개월', restrictedUntil: null },
+    me: { nick: '셀보셀러', agreed: false, joined: '셀보 8개월', restrictedUntil: null, tier: 't3', showTier: true },
     users: {
       u1: { nick: '새벽발송', joined: '셀보 6개월' },
-      u2: { nick: '포장장인', joined: '셀보 1년' },
-      u3: { nick: 'kpop박스', joined: '셀보 4개월' },
-      u4: { nick: '레고왕', joined: '셀보 9개월' },
-      u5: { nick: '서울셀러', joined: '셀보 1개월' }
+      u2: { nick: '포장장인', joined: '셀보 1년', tier: 't5' },
+      u3: { nick: 'kpop박스', joined: '셀보 4개월', tier: 't1' },
+      u4: { nick: '레고왕', joined: '셀보 9개월', tier: 't3' },
+      u5: { nick: '서울셀러', joined: '셀보 1개월' },
+      u6: { nick: '빠른배대지', joined: '셀보 1개월' }
     },
     seq: 100,
     posts: [
-      { id: 2, author: 'u1', tag: '질문', title: '요즘 미국행 K-Packet 배송 다들 얼마나 걸리세요?', body: '이번 달 들어 트래킹이 멈춘 건이 몇 개 있어서요.\n보통 2주 안에 도착했는데 지금 3주째인 건도 있습니다. 다른 분들도 비슷한지, 구매자한테는 어떻게 안내하시는지 궁금합니다.', at: t - 2 * H, likes: ['u2','u3','u4','x1','x2','x3','x4','x5','x6','x7','x8','x9','x10','x11','x12','x13','x14','x15','x16','x17','x18','x19','x20','x21','x22','x23','x24','x25','x26','x27','x28','x29','x30','x31','x32','x33','x34','x35','x36','x37','x38','x39'], views: 214, adopted: 11 },
-      { id: 3, author: 'u3', tag: '소싱', title: '연말 시즌그리팅, 올해 반응 공유합니다', body: '작년보다 문의가 빨리 들어오네요. 미국, 필리핀, 브라질 순서로 많이 나가고 있습니다.\n예약판매로 먼저 올려두고 입고되면 발송하는 방식으로 하고 있어요.', at: t - 5 * H, likes: Array.from({length: 35}, (_, i) => 'y' + i), views: 188 },
-      { id: 4, author: 'u2', tag: '배송·통관', title: 'EMS 프리미엄 호주 요금 바뀐 거 보셨나요', body: '셀보 배송비 카드에도 반영됐는지 확인해 봤는데 반영되어 있네요. 기존에 올려둔 리스팅 가격은 한번 점검해 보시는 게 좋겠습니다.', at: t - 1 * D, likes: Array.from({length: 21}, (_, i) => 'z' + i), views: 120 },
-      { id: 5, author: 'u4', tag: '기능건의', title: '주문/송장에서 여러 건 한 번에 출력되면 좋겠어요', body: '하루 30건 넘어가면 하나씩 누르는 게 꽤 걸립니다. 체크박스로 골라서 한 번에 출력되면 좋겠어요.', at: t - 1 * D - 3 * H, likes: Array.from({length: 17}, (_, i) => 'w' + i), views: 96 },
-      { id: 6, author: 'u5', tag: '자유', title: '드디어 첫 판매 했습니다', body: '리스팅 올리고 3주 만이네요. 포장할 때 손이 떨렸습니다 ㅎㅎ\n다들 첫 판매 때 기억나시나요?', at: t - 2 * D, likes: Array.from({length: 12}, (_, i) => 'v' + i), views: 143 }
+      { id: 2, author: 'u1', tag: '질문', title: '요즘 미국행 K-Packet 배송 다들 얼마나 걸리세요?', body: '이번 달 들어 트래킹이 멈춘 건이 몇 개 있어서요.\n보통 2주 안에 도착했는데 지금 3주째인 건도 있습니다. 다른 분들도 비슷한지, 구매자한테는 어떻게 안내하시는지 궁금합니다.', at: t - 2 * H, likes: ['u2','u3','u4','x1','x2','x3','x4','x5','x6','x7','x8','x9','x10','x11','x12','x13','x14','x15','x16','x17','x18','x19','x20','x21','x22','x23','x24','x25','x26','x27','x28','x29','x30','x31','x32','x33','x34','x35','x36','x37','x38','x39'], views: 214, images: ['img/tracking.svg'] },
+      { id: 3, images: ['img/season-chart.svg'], author: 'u3', tag: '소싱', title: '연말 시즌그리팅, 올해 반응 공유합니다', body: '작년보다 문의가 빨리 들어오네요. 미국, 필리핀, 브라질 순서로 많이 나가고 있습니다.\n예약판매로 먼저 올려두고 입고되면 발송하는 방식으로 하고 있어요.', at: t - 5 * H, likes: Array.from({length: 35}, (_, i) => 'y' + i), views: 188 },
+      { id: 4, images: ['img/ems-rate.svg'], author: 'u2', tag: '배송·통관', title: 'EMS 프리미엄 호주 요금 바뀐 거 보셨나요', body: '셀보 배송비 카드에도 반영됐는지 확인해 봤는데 반영되어 있네요. 기존에 올려둔 리스팅 가격은 한번 점검해 보시는 게 좋겠습니다.', at: t - 1 * D, likes: Array.from({length: 21}, (_, i) => 'z' + i), views: 120 },
+      { id: 5, images: ['img/bulk-print.svg'], author: 'u4', tag: '기능건의', title: '주문/송장에서 여러 건 한 번에 출력되면 좋겠어요', body: '하루 30건 넘어가면 하나씩 누르는 게 꽤 걸립니다. 체크박스로 골라서 한 번에 출력되면 좋겠어요.', at: t - 1 * D - 3 * H, likes: Array.from({length: 7}, (_, i) => 'w' + i), views: 96 },
+      { id: 6, images: ['img/packing.svg'], author: 'u5', tag: '자유', title: '드디어 첫 판매 했습니다', body: '리스팅 올리고 3주 만이네요. 포장할 때 손이 떨렸습니다 ㅎㅎ\n다들 첫 판매 때 기억나시나요?', at: t - 2 * D, likes: Array.from({length: 4}, (_, i) => 'v' + i), views: 143 }
     ],
     comments: [
       { id: 11, postId: 2, author: 'u2', parent: null, body: '저도 이번 달 3건 정도 멈췄다가 4주차에 다 풀렸어요. 구매자한테는 트래킹 화면 캡처 보내면서 연말이라 지연된다고 먼저 메시지 보내니까 분쟁은 없었습니다.', at: t - 1 * H, likes: Array.from({length: 18}, (_, i) => 'a' + i), reports: [] },
       { id: 12, postId: 2, author: 'u3', parent: null, body: '급한 건은 EMS로 바꿔 보내고 있어요. 단가 차이가 크지 않은 상품만요.', at: t - 40 * 60e3, likes: Array.from({length: 7}, (_, i) => 'b' + i), reports: [] },
       { id: 13, postId: 2, author: 'u1', parent: 12, body: 'EMS로 바꾸면 배송비 차이 얼마나 나세요?', at: t - 30 * 60e3, likes: ['c1'], reports: [] },
-      { id: 14, postId: 2, author: 'u4', parent: null, body: '여기 댓글로 저희 배송대행 홍보합니다~ 최저가 보장 카톡 주세요', at: t - 20 * 60e3, likes: [], reports: ['r1', 'r2'] },
+      { id: 14, postId: 2, author: 'u6', parent: null, body: '여기 댓글로 저희 배송대행 홍보합니다~ 최저가 보장 카톡 주세요', at: t - 20 * 60e3, likes: [], reports: ['r1', 'r2'] },
       { id: 15, postId: 6, author: 'u2', parent: null, body: '축하드려요! 첫 판매 때 포장만 30분 했던 기억이 나네요.', at: t - 1 * D, likes: Array.from({length: 5}, (_, i) => 'd' + i), reports: [] },
       { id: 16, postId: 3, author: 'u1', parent: null, body: '예약판매로 올리실 때 발송 기한은 며칠로 잡으세요?', at: t - 3 * H, likes: ['e1', 'e2'], reports: [] }
     ],
@@ -220,12 +242,15 @@ let S;
 function load() {
   try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : seed(); } catch (e) { S = seed(); }
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('브라우저 저장 공간이 부족해 새로고침하면 사라질 수 있습니다'); return false; } }
 function resetAll() { S = seed(); save(); location.hash = '#/'; render(); toast('처음 상태로 되돌렸습니다'); }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function nick(id) { return id === ME ? S.me.nick : (S.users[id] ? S.users[id].nick : '알 수 없음'); }
 function joined(id) { return id === ME ? S.me.joined : (S.users[id] ? S.users[id].joined : ''); }
+function tierOf(id) { if (id === ME) return S.me.showTier ? S.me.tier : null; return S.users[id] ? S.users[id].tier || null : null; }
+function tierBadge(id) { const t = tierOf(id); return t ? `<span class="tier" title="eBay 연동 매출 기준, 매달 자동 갱신">✓ 매출 인증 ${TIERS[t]}</span>` : ''; }
+function hot(n) { return n >= LIKE_GOAL; }
 function ago(at) {
   const d = now() - at;
   if (d < 60e3) return '방금 전';
@@ -249,7 +274,7 @@ function score(p) { const age = (now() - p.at) / H; return (p.likes.length + cmt
 function postHidden(p) { return (S.postReports[p.id] || []).length >= REPORT_LIMIT; }
 
 /* ---------- state for list view ---------- */
-let LV = { tag: '전체', sort: 'new', q: '' };
+let LV = { tag: '전체', sort: 'new', q: '', cert: false };
 
 function render() {
   const h = location.hash || '#/';
@@ -271,11 +296,11 @@ function afterRender() {
 /* ---------- list ---------- */
 function postRow(p) {
   return `<div class="row" onclick="location.hash='#/post/${p.id}'">
-    <div class="vote"><span class="n">${p.likes.length}</span>추천</div>
+    <div class="vote"><span class="n">${p.likes.length}</span>좋아요</div>
     <div class="body"><span class="tag">${esc(p.tag)}</span>
       <div class="t">${esc(p.title)}</div><div class="p">${esc(p.body.replace(/\n/g, ' '))}</div>
-      <div class="meta"><span class="nick">${esc(nick(p.author))}</span><span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${p.adopted ? '<span class="done">✔ 답변 채택</span>' : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
-    </div></div>`;
+      <div class="meta"><span class="nick">${esc(nick(p.author))}</span>${tierBadge(p.author)}<span>${ago(p.at)}</span><span>💬 ${cmtCount(p.id)}</span>${(p.images || []).length ? `<span>🖼 ${p.images.length}</span>` : ''}${hot(p.likes.length) ? '<span class="hotlbl">인기글</span>' : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
+    </div>${(p.images || []).length ? `<div class="thumbwrap"><img class="thumb" src="${p.images[0]}" alt="">${p.images.length > 1 ? `<span class="cnt2">+${p.images.length - 1}</span>` : ''}</div>` : ''}</div>`;
 }
 function sorter(mode) {
   if (mode === 'like') return (a, b) => b.likes.length - a.likes.length || b.at - a.at;
@@ -283,11 +308,12 @@ function sorter(mode) {
   return (a, b) => b.at - a.at;
 }
 function sortBar(cur, fn) {
-  return `<span class="sort">${[['new', '최신순'], ['like', '추천순'], ['cmt', '댓글순']].map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" onclick="${fn}('${k}')">${l}</button>`).join(' · ')}</span>`;
+  return `<span class="sort">${[['new', '최신순'], ['like', '좋아요순'], ['cmt', '댓글순']].map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" onclick="${fn}('${k}')">${l}</button>`).join(' · ')}</span>`;
 }
 function listItems() {
   let ps = S.posts.filter(p => !p.deleted && !postHidden(p));
   if (LV.tag !== '전체') ps = ps.filter(p => p.tag === LV.tag);
+  if (LV.cert) ps = ps.filter(p => tierOf(p.author));
   if (LV.q.trim()) { const q = LV.q.trim(); ps = ps.filter(p => p.title.includes(q) || p.body.includes(q)); }
   ps.sort(sorter(LV.sort));
   return ps.length ? ps.map(postRow).join('') : '<div class="empty">글이 없습니다</div>';
@@ -300,13 +326,14 @@ function viewList() {
   const best = S.posts.filter(p => !p.deleted && !postHidden(p) && now() - p.at < 7 * D).sort((a, b) => b.likes.length - a.likes.length).slice(0, 3);
   const mine = S.posts.filter(p => p.author === ME && !p.deleted).length;
   const myC = S.comments.filter(c => c.author === ME && !c.deleted).length;
-  const myAdopted = S.posts.filter(p => p.adopted && S.comments.find(c => c.id === p.adopted && c.author === ME)).length;
+  const myHot = S.posts.filter(p => p.author === ME && !p.deleted && hot(p.likes.length)).length + S.comments.filter(c => c.author === ME && !c.deleted && hot(c.likes.length)).length;
   return `<div class="page">
     <div class="title-row"><div><h1>커뮤니티</h1><p>셀러끼리 묻고 답하는 곳</p></div>
       <button class="btn main" onclick="goWrite()">글쓰기</button></div>
     <div class="tabs">
       ${['전체'].concat(TAGS).map(t => `<button class="tab ${LV.tag === t ? 'on' : ''}" onclick="setTag('${t}')">${t}</button>`).join('')}
       <div class="tools">
+        <label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">매출 인증 셀러 글만</label>
         ${sortBar(LV.sort, 'setSort')}
         <input class="search" id="q" placeholder="제목·내용 검색">
       </div>
@@ -320,9 +347,11 @@ function viewList() {
         <div class="card"><h3>내 활동</h3>
           <div class="stat"><span>내가 쓴 글</span><b>${mine}</b></div>
           <div class="stat"><span>내가 쓴 댓글</span><b>${myC}</b></div>
-          <div class="stat"><span>채택된 답변</span><b>${myAdopted}</b></div>
+          <div class="stat"><span>좋아요 ${LIKE_GOAL}개 달성</span><b>${myHot}</b></div>
           <a class="link" href="#/me" style="display:inline-block; margin-top:8px">내 활동 전체 보기</a></div>
-        <div class="card"><a class="link" onclick="showRules()">커뮤니티 이용 규칙</a></div>
+        <div class="card"><h3>이렇게 운영됩니다</h3>
+          <div class="small" style="color:#4b5563; font-size:12.5px; line-height:1.75">· 좋아요 ${LIKE_GOAL}개를 받은 글은 <span class="hotlbl">인기글</span>, 댓글은 <span class="hotlbl">인기 댓글</span>로 표시됩니다<br>· <span class="tier">✓ 매출 인증</span> 배지는 eBay 연동 매출 기준으로 자동으로 붙고 매달 갱신됩니다</div>
+          <a class="link" style="display:inline-block; margin-top:10px" onclick="showRules()">커뮤니티 이용 규칙</a></div>
       </div>
     </div></div>`;
 }
@@ -340,19 +369,20 @@ function viewPost(id) {
   const liked = p.likes.includes(ME);
   const isMine = p.author === ME;
   const roots = S.comments.filter(c => c.postId === id && !c.parent && !c.deleted);
-  const adopted = p.adopted ? roots.find(c => c.id === p.adopted) : null;
-  const others = roots.filter(c => !adopted || c.id !== adopted.id).sort((a, b) => a.at - b.at);
-  const canAdopt = isMine && p.tag === '질문' && !p.adopted;
+  const vis = roots.filter(c => c.reports.length < REPORT_LIMIT);
+  const top = vis.filter(c => hot(c.likes.length)).sort((a, b) => b.likes.length - a.likes.length).slice(0, 3);
+  const others = roots.filter(c => !top.includes(c)).sort((a, b) => a.at - b.at);
   const myPostReported = (S.postReports[id] || []).includes(ME);
   return `<div class="page"><div class="col">
     <a class="back" href="#/">← 목록으로</a>
     <div class="card post">
       <span class="tag">${esc(p.tag)}</span>
       <h1>${esc(p.title)}</h1>
-      <div class="who"><b>${esc(nick(p.author))}</b>${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span></div>
+      <div class="who"><b>${esc(nick(p.author))}</b>${tierBadge(p.author)}${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}<span>${ago(p.at)}</span><span>조회 ${p.views || 0}</span></div>
       <div class="text">${esc(p.body)}</div>
+      ${(p.images || []).length ? `<div class="gallery">${p.images.map(src => `<img src="${src}" alt="" onclick="zoom(this.src)">`).join('')}</div>` : ''}
       <div class="acts">
-        <button class="up ${liked ? 'on' : ''}" onclick="likePost(${id})">👍 추천 ${p.likes.length}</button>
+        <button class="up ${liked ? 'on' : ''}" onclick="likePost(${id})">👍 좋아요 ${p.likes.length}</button>
         <div class="r">
           <button class="btn sm" onclick="copyLink()">링크 복사</button>
           ${isMine ? `<button class="btn sm" onclick="location.hash='#/edit/${id}'">수정</button><button class="btn sm danger" onclick="delPost(${id})">삭제</button>`
@@ -364,8 +394,8 @@ function viewPost(id) {
     <div class="card cmts">
       <h3>댓글 ${cmtCount(id)}</h3>
       ${commentInput('root')}
-      ${adopted ? `<div class="picked"><div class="lbl">✔ 작성자가 채택한 답변</div>${commentBlock(adopted, p, false)}</div>` : ''}
-      ${others.map(c => commentBlock(c, p, canAdopt)).join('')}
+      ${top.map(c => `<div class="picked"><div class="lbl">인기 댓글 · 좋아요 ${LIKE_GOAL}개 이상</div>${commentBlock(c, p)}</div>`).join('')}
+      ${others.map(c => commentBlock(c, p)).join('')}
     </div>
   </div></div>`;
 }
@@ -379,17 +409,16 @@ function commentInput(key, parentId) {
     <button class="btn main sm" style="margin-top:4px" onclick="addComment('${key}', ${parentId || 'null'})">등록</button></div>
     <div class="ferr" id="ce-${key}"></div>`;
 }
-function commentBlock(c, p, canAdopt) {
+function commentBlock(c, p) {
   const hidden = c.reports.length >= REPORT_LIMIT;
   const mine = c.author === ME;
   const replies = S.comments.filter(r => r.parent === c.id && !r.deleted).sort((a, b) => a.at - b.at);
   const body = hidden ? `<div class="hidden">신고가 접수되어 운영팀이 확인 중인 댓글입니다.</div>` : `
-    <div class="h"><b>${esc(nick(c.author))}</b>${joined(c.author) ? `<span class="badge">${joined(c.author)}</span>` : ''}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span></div>
+    <div class="h"><b>${esc(nick(c.author))}</b>${tierBadge(c.author)}${joined(c.author) ? `<span class="badge">${joined(c.author)}</span>` : ''}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span></div>
     ${editC === c.id ? editBox(c) : `<div class="t">${esc(c.body)}</div>`}
     <div class="f">
       <button class="${c.likes.includes(ME) ? 'on' : ''}" onclick="likeC(${c.id})">👍 ${c.likes.length}</button>
       <button onclick="toggleReply(${c.id})">답글</button>
-      ${canAdopt && !mine ? `<button class="adopt" onclick="adopt(${p.id}, ${c.id})">채택하기</button>` : ''}
       ${mine ? `<button onclick="startEditC(${c.id})">수정</button><button onclick="delC(${c.id})">삭제</button>` : `<button onclick="toggleMenu(${c.id})">신고</button>`}
       ${openMenu === c.id ? reportPop(`reportC(${c.id}, this.dataset.r)`, c.reports.includes(ME)) : ''}
     </div>`;
@@ -403,7 +432,7 @@ function replyBlock(r, p) {
   const mine = r.author === ME;
   if (hidden) return `<div class="c reply"><div class="hidden">신고가 접수되어 운영팀이 확인 중인 댓글입니다.</div></div>`;
   return `<div class="c reply">
-    <div class="h"><b>${esc(nick(r.author))}</b>${r.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(r.at)}</span></div>
+    <div class="h"><b>${esc(nick(r.author))}</b>${tierBadge(r.author)}${r.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(r.at)}</span></div>
     ${editC === r.id ? editBox(r) : `<div class="t">${esc(r.body)}</div>`}
     <div class="f"><button class="${r.likes.includes(ME) ? 'on' : ''}" onclick="likeC(${r.id})">👍 ${r.likes.length}</button>
       ${mine ? `<button onclick="startEditC(${r.id})">수정</button><button onclick="delC(${r.id})">삭제</button>` : `<button onclick="toggleMenu(${r.id})">신고</button>`}
@@ -425,13 +454,13 @@ function restrictBox() {
 function curPostId() { const m = (location.hash || '').match(/^#\/post\/(\d+)/); return m ? +m[1] : null; }
 function likePost(id) {
   const p = S.posts.find(x => x.id === id);
-  if (p.author === ME) { toast('내 글에는 추천할 수 없습니다'); return; }
+  if (p.author === ME) { toast('내 글에는 좋아요를 누를 수 없습니다'); return; }
   const i = p.likes.indexOf(ME); if (i >= 0) p.likes.splice(i, 1); else p.likes.push(ME);
   save(); keepScroll(render);
 }
 function likeC(id) {
   const c = S.comments.find(x => x.id === id);
-  if (c.author === ME) { toast('내 댓글에는 추천할 수 없습니다'); return; }
+  if (c.author === ME) { toast('내 댓글에는 좋아요를 누를 수 없습니다'); return; }
   const i = c.likes.indexOf(ME); if (i >= 0) c.likes.splice(i, 1); else c.likes.push(ME);
   save(); keepScroll(render);
 }
@@ -468,12 +497,7 @@ function delC(id) {
   if (!confirmBox('댓글을 삭제할까요?')) return;
   const c = S.comments.find(x => x.id === id); c.deleted = true;
   S.comments.filter(r => r.parent === id).forEach(r => r.deleted = true);
-  const p = S.posts.find(x => x.adopted === id); if (p) p.adopted = null;
   save(); keepScroll(render); toast('삭제했습니다');
-}
-function adopt(pid, cid) {
-  if (!confirmBox('이 답변을 채택할까요? 채택은 한 번만 할 수 있고 바꿀 수 없습니다.')) return;
-  S.posts.find(p => p.id === pid).adopted = cid; save(); keepScroll(render); toast('답변을 채택했습니다');
 }
 function reportC(id, reason) {
   const c = S.comments.find(x => x.id === id);
@@ -500,7 +524,7 @@ function viewWrite(editId) {
   if (restricted()) return `<div class="page"><div class="col"><a class="back" href="#/">← 목록으로</a>${restrictBox()}</div></div>`;
   const editing = editId ? S.posts.find(p => p.id === editId && p.author === ME && !p.deleted) : null;
   if (editId && !editing) return `<div class="page"><div class="col"><div class="card empty">수정할 수 없는 글입니다</div></div></div>`;
-  if (!W || W.editId !== (editId || null)) W = editing ? { editId, tag: editing.tag, title: editing.title, body: editing.body } : { editId: null, tag: '', title: '', body: '' };
+  if (!W || W.editId !== (editId || null)) W = editing ? { editId, tag: editing.tag, title: editing.title, body: editing.body, images: (editing.images || []).slice() } : { editId: null, tag: '', title: '', body: '', images: [] };
   return `<div class="page"><div class="col">
     <a class="back" onclick="history.back()">← 돌아가기</a>
     <div class="card form">
@@ -513,6 +537,10 @@ function viewWrite(editId) {
       <div class="lab">내용 <span class="req">*</span></div>
       <textarea class="field" id="wb" placeholder="자유롭게 써주세요" oninput="W.body=this.value; chk()">${esc(W.body)}</textarea>
       <div class="errbox" id="werr"></div>
+      <div class="lab">사진 <span class="muted" style="font-weight:400; font-size:12px">최대 5장 · 첫 장이 목록 썸네일로 보입니다</span></div>
+      <div class="uploads" id="ups">${uploadsHtml()}</div>
+      <input type="file" id="wf" accept="image/*" multiple style="display:none" onchange="addImages(this.files); this.value=''">
+      <div class="small" style="margin-bottom:18px">JPG·PNG·GIF·WebP, 장당 10MB까지</div>
       ${S.me.agreed ? '' : `<div class="rules"><div class="lab" style="margin:0">커뮤니티 이용 규칙</div>
         <ul><li>욕설, 비방, 특정인 저격 금지</li><li>홍보·광고 글과 같은 글 반복 금지</li><li>어기면 경고, 7일 이용 제한, 영구 이용 제한 순으로 제재됩니다</li></ul>
         <label class="chk"><input type="checkbox" id="wa" onchange="chk()"> 이용 규칙을 확인했고 동의합니다 <span class="muted" style="font-weight:400; font-size:12px">(처음 1회만)</span></label></div>`}
@@ -534,10 +562,43 @@ function submitPost() {
   const t = W.title.trim(), b = W.body.trim();
   if (!S.me.agreed) S.me.agreed = true;
   let id;
-  if (W.editId) { const p = S.posts.find(x => x.id === W.editId); p.tag = W.tag; p.title = t; p.body = b; id = p.id; }
-  else { id = ++S.seq; S.posts.push({ id, author: ME, tag: W.tag, title: t, body: b, at: now(), likes: [], views: 0 }); }
+  if (W.editId) { const p = S.posts.find(x => x.id === W.editId); p.tag = W.tag; p.title = t; p.body = b; p.images = W.images.slice(); id = p.id; }
+  else { id = ++S.seq; S.posts.push({ id, author: ME, tag: W.tag, title: t, body: b, images: W.images.slice(), at: now(), likes: [], views: 0 }); }
   const wasEdit = !!W.editId; W = null; save();
   location.hash = '#/post/' + id; toast(wasEdit ? '수정했습니다' : '글을 등록했습니다');
+}
+
+const MAX_IMG = 5;
+function uploadsHtml() {
+  const items = W.images.map((src, i) => `<div class="up-item"><img src="${src}" alt="" onclick="zoom(this.src)">${i === 0 ? '<span class="first">대표</span>' : ''}<button onclick="removeImg(${i})" title="삭제">×</button></div>`).join('');
+  return items + (W.images.length < MAX_IMG ? `<div class="up-add" onclick="document.getElementById('wf').click()"><b>+</b>사진 추가<span>${W.images.length} / ${MAX_IMG}</span></div>` : '');
+}
+function refreshUploads() { const el = document.getElementById('ups'); if (el) el.innerHTML = uploadsHtml(); }
+function removeImg(i) { W.images.splice(i, 1); refreshUploads(); }
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const img = new Image(); img.onload = () => {
+      const m = 1200, k = Math.min(1, m / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', 0.8)); }; img.onerror = rej; img.src = r.result; };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+async function addImages(files) {
+  const list = Array.from(files);
+  const room = MAX_IMG - W.images.length;
+  if (list.length > room) toast(`사진은 최대 ${MAX_IMG}장까지 올릴 수 있습니다`);
+  for (const f of list.slice(0, room)) {
+    if (!f.type.startsWith('image/')) { toast('사진 파일만 올릴 수 있습니다'); continue; }
+    if (f.size > 10 * 1024 * 1024) { toast('10MB가 넘는 사진은 올릴 수 없습니다'); continue; }
+    try { W.images.push(await shrink(f)); refreshUploads(); } catch (e) { toast('사진을 불러오지 못했습니다'); }
+  }
+}
+function zoom(src) {
+  const d = document.createElement('div'); d.className = 'lightbox'; d.innerHTML = `<img src="${src}" alt="">`;
+  d.onclick = () => d.remove(); document.body.appendChild(d);
 }
 
 /* ---------- my page ---------- */
@@ -548,22 +609,23 @@ function viewMe(tab) {
   const myPosts = S.posts.filter(p => p.author === ME && !p.deleted).sort(sorter(MS));
   const myCs = S.comments.filter(c => c.author === ME && !c.deleted).sort(MS === 'like' ? (a, b) => b.likes.length - a.likes.length || b.at - a.at : (a, b) => b.at - a.at);
   const liked = S.posts.filter(p => !p.deleted && p.likes.includes(ME)).sort(sorter(MS));
-  const adoptedCnt = S.posts.filter(p => p.adopted && myCs.find(c => c.id === p.adopted)).length;
+  const hotCnt = myPosts.filter(p => hot(p.likes.length)).length + myCs.filter(c => hot(c.likes.length)).length;
   const likesGot = myPosts.reduce((s, p) => s + p.likes.length, 0) + myCs.reduce((s, c) => s + c.likes.length, 0);
   let rows = '';
   if (tab === 'posts') rows = myPosts.length ? myPosts.map(p => `<div class="mrow">
       <div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
-      <div class="meta"><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span><span>조회 ${p.views || 0}</span>${p.adopted ? '<span class="done">✔ 답변 채택</span>' : (p.tag === '질문' ? '<span>채택 전</span>' : '')}</div></div>
+      <div class="meta"><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span><span>조회 ${p.views || 0}</span>${hot(p.likes.length) ? '<span class="hotlbl">인기글</span>' : `<span>인기글까지 ${LIKE_GOAL - p.likes.length}개</span>`}</div></div>
+      ${(p.images || []).length ? `<img class="thumb" src="${p.images[0]}" alt="" onclick="location.hash='#/post/${p.id}'" style="cursor:pointer">` : ''}
       <div class="ops"><button class="btn sm" onclick="location.hash='#/edit/${p.id}'">수정</button><button class="btn sm danger" onclick="delPost(${p.id})">삭제</button></div></div>`).join('')
     : `<div class="empty">아직 쓴 글이 없습니다<br><button class="btn main" style="margin-top:12px" onclick="goWrite()">첫 글 쓰기</button></div>`;
   if (tab === 'comments') rows = myCs.length ? myCs.map(c => { const p = S.posts.find(x => x.id === c.postId); const pd = !p || p.deleted; return `<div class="mrow">
       <div class="body" onclick="${pd ? '' : `location.hash='#/post/${c.postId}'`}"><div class="t" style="font-weight:400; font-size:14px">${esc(c.body)}</div>
-      <div class="meta"><span>${pd ? '삭제된 글' : '원글: ' + esc(p.title)}</span><span>${ago(c.at)}</span><span>👍 ${c.likes.length}</span>${p && p.adopted === c.id ? '<span class="done">✔ 채택된 답변</span>' : ''}${c.reports.length >= REPORT_LIMIT ? '<span style="color:#e03131">신고로 숨김 처리됨</span>' : ''}</div></div>
+      <div class="meta"><span>${pd ? '삭제된 글' : '원글: ' + esc(p.title)}</span><span>${ago(c.at)}</span><span>👍 ${c.likes.length}</span>${hot(c.likes.length) ? '<span class="hotlbl">인기 댓글</span>' : ''}${c.reports.length >= REPORT_LIMIT ? '<span style="color:#e03131">신고로 숨김 처리됨</span>' : ''}</div></div>
       <div class="ops"><button class="btn sm danger" onclick="delC(${c.id})">삭제</button></div></div>`; }).join('')
     : '<div class="empty">아직 쓴 댓글이 없습니다</div>';
   if (tab === 'liked') rows = liked.length ? liked.map(p => `<div class="mrow"><div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
       <div class="meta"><span class="nick">${esc(nick(p.author))}</span><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span></div></div></div>`).join('')
-    : '<div class="empty">추천한 글이 없습니다</div>';
+    : '<div class="empty">좋아요한 글이 없습니다</div>';
   return `<div class="page"><div class="col">
     <a class="back" href="#/">← 커뮤니티로</a>
     <div class="card mytop">
@@ -572,14 +634,16 @@ function viewMe(tab) {
         ${nickEditing ? `<div class="nickedit"><input id="nk" maxlength="12" value="${esc(S.me.nick)}"><button class="btn main sm" onclick="saveNick()">저장</button><button class="btn sm" onclick="nickEditing=false; render()">취소</button></div><div class="ferr" id="nkerr"></div>`
           : `<div class="nm">${esc(S.me.nick)} <button class="btn sm" onclick="nickEditing=true; render()">닉네임 변경</button></div>`}
         <div class="small" style="margin-top:4px">${S.me.joined} · 커뮤니티에서는 닉네임만 보입니다</div>
+        <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap"><span class="tier">✓ 매출 인증 ${TIERS[S.me.tier]}</span>
+          <label class="vchk" style="font-size:12px"><input type="checkbox" ${S.me.showTier ? 'checked' : ''} onchange="S.me.showTier=this.checked; save(); render()">커뮤니티에 배지 표시</label></div>
       </div>
-      <div class="nums"><div><b>${myPosts.length}</b><span>쓴 글</span></div><div><b>${myCs.length}</b><span>댓글</span></div><div><b>${likesGot}</b><span>받은 추천</span></div><div><b>${adoptedCnt}</b><span>채택된 답변</span></div></div>
+      <div class="nums"><div><b>${myPosts.length}</b><span>쓴 글</span></div><div><b>${myCs.length}</b><span>댓글</span></div><div><b>${likesGot}</b><span>받은 좋아요</span></div><div><b>${hotCnt}</b><span>좋아요 ${LIKE_GOAL}개 달성</span></div></div>
     </div>
     <div class="card">
       <div class="mytabs">
         <a class="mytab ${tab === 'posts' ? 'on' : ''}" href="#/me/posts">내가 쓴 글 ${myPosts.length}</a>
         <a class="mytab ${tab === 'comments' ? 'on' : ''}" href="#/me/comments">내가 쓴 댓글 ${myCs.length}</a>
-        <a class="mytab ${tab === 'liked' ? 'on' : ''}" href="#/me/liked">추천한 글 ${liked.length}</a>
+        <a class="mytab ${tab === 'liked' ? 'on' : ''}" href="#/me/liked">좋아요한 글 ${liked.length}</a>
         <div style="margin-left:auto; align-self:center">${tab === 'comments' ? sortBar(MS === 'cmt' ? 'new' : MS, 'setMySort').replace(/ · <button[^>]*>댓글순<\/button>/, '') : sortBar(MS, 'setMySort')}</div>
       </div>
       ${rows}

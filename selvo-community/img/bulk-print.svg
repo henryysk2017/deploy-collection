@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540" font-family="Noto Sans KR, Apple SD Gothic Neo, sans-serif">
+<rect width="900" height="540" fill="#f4f5f7"/>
+<rect x="40" y="30" width="820" height="480" rx="12" fill="#fff" stroke="#dde1e5"/>
+<text x="70" y="78" font-size="20" font-weight="700" fill="#1f2937">이렇게 되면 좋겠어요</text>
+<rect x="600" y="54" width="230" height="40" rx="8" fill="#16a34a"/><text x="715" y="80" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">선택한 3건 송장 출력</text>
+<g font-size="15">
+<rect x="70" y="112" width="760" height="42" fill="#f7f8fa"/>
+<rect x="88" y="123" width="20" height="20" rx="4" fill="#fff" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="130" y="139" font-weight="700" fill="#4b5563">발송 기한</text><text x="250" y="139" font-weight="700" fill="#4b5563">주문 / 수취인</text><text x="560" y="139" font-weight="700" fill="#4b5563">접수 방식</text><text x="700" y="139" font-weight="700" fill="#4b5563">송장</text>
+<g id="r">
+</g>
+<rect x="88" y="182" width="20" height="20" rx="4" fill="#16a34a"/><path d="M93 192 l4 4 l7 -8" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="130" y="198" fill="#c92a2a" font-weight="700">D+1</text><text x="250" y="198" fill="#1f2937">12-09873 · J. Miller</text><text x="560" y="198" fill="#374151">K-Packet</text><text x="700" y="198" fill="#9ca3af">미발행</text>
+<line x1="70" y1="224" x2="830" y2="224" stroke="#eef0f2"/>
+<rect x="88" y="246" width="20" height="20" rx="4" fill="#16a34a"/><path d="M93 256 l4 4 l7 -8" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="130" y="262" fill="#c92a2a" font-weight="700">D+1</text><text x="250" y="262" fill="#1f2937">12-09874 · A. Santos</text><text x="560" y="262" fill="#374151">K-Packet</text><text x="700" y="262" fill="#9ca3af">미발행</text>
+<line x1="70" y1="288" x2="830" y2="288" stroke="#eef0f2"/>
+<rect x="88" y="310" width="20" height="20" rx="4" fill="#16a34a"/><path d="M93 320 l4 4 l7 -8" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="130" y="326" fill="#374151">D+2</text><text x="250" y="326" fill="#1f2937">12-09881 · M. Weber</text><text x="560" y="326" fill="#374151">EMS</text><text x="700" y="326" fill="#9ca3af">미발행</text>
+<line x1="70" y1="352" x2="830" y2="352" stroke="#eef0f2"/>
+<rect x="88" y="374" width="20" height="20" rx="4" fill="#fff" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="130" y="390" fill="#374151">D+3</text><text x="250" y="390" fill="#1f2937">12-09886 · K. Tan</text><text x="560" y="390" fill="#374151">eGS 스탠다드</text><text x="700" y="390" fill="#9ca3af">미발행</text>
+<line x1="70" y1="416" x2="830" y2="416" stroke="#eef0f2"/>
+</g>
+<text x="70" y="456" font-size="14" fill="#6b7280">체크한 주문만 골라서 한 번에 출력</text>
+<text x="830" y="490" font-size="12" fill="#b0b5bb" text-anchor="end">예시 이미지</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="Noto Sans KR, Apple SD Gothic Neo, sans-serif">
+<rect width="900" height="520" fill="#f4f5f7"/>
+<rect x="40" y="30" width="820" height="460" rx="12" fill="#fff" stroke="#dde1e5"/>
+<text x="70" y="80" font-size="22" font-weight="700" fill="#1f2937">EMS 프리미엄 호주 요금 비교</text>
+<text x="70" y="108" font-size="14" fill="#6b7280">셀보 배송비 카드에서 확인 · 원 단위</text>
+<g font-size="16">
+<rect x="70" y="132" width="760" height="46" fill="#f7f8fa"/>
+<text x="100" y="162" font-weight="700" fill="#4b5563">무게</text><text x="380" y="162" font-weight="700" fill="#4b5563" text-anchor="end">이전</text><text x="590" y="162" font-weight="700" fill="#4b5563" text-anchor="end">변경 후</text><text x="800" y="162" font-weight="700" fill="#4b5563" text-anchor="end">차이</text>
+<text x="100" y="222" fill="#1f2937">0.5kg</text><text x="380" y="222" text-anchor="end" fill="#6b7280">32,000</text><text x="590" y="222" text-anchor="end" fill="#1f2937">34,500</text><text x="800" y="222" text-anchor="end" fill="#c92a2a" font-weight="700">+2,500</text>
+<line x1="70" y1="246" x2="830" y2="246" stroke="#eef0f2"/>
+<text x="100" y="286" fill="#1f2937">1kg</text><text x="380" y="286" text-anchor="end" fill="#6b7280">38,500</text><text x="590" y="286" text-anchor="end" fill="#1f2937">41,000</text><text x="800" y="286" text-anchor="end" fill="#c92a2a" font-weight="700">+2,500</text>
+<line x1="70" y1="310" x2="830" y2="310" stroke="#eef0f2"/>
+<text x="100" y="350" fill="#1f2937">2kg</text><text x="380" y="350" text-anchor="end" fill="#6b7280">51,000</text><text x="590" y="350" text-anchor="end" fill="#1f2937">54,000</text><text x="800" y="350" text-anchor="end" fill="#c92a2a" font-weight="700">+3,000</text>
+<line x1="70" y1="374" x2="830" y2="374" stroke="#eef0f2"/>
+<text x="100" y="414" fill="#1f2937">3kg</text><text x="380" y="414" text-anchor="end" fill="#6b7280">63,500</text><text x="590" y="414" text-anchor="end" fill="#1f2937">67,000</text><text x="800" y="414" text-anchor="end" fill="#c92a2a" font-weight="700">+3,500</text>
+</g>
+<text x="830" y="470" font-size="12" fill="#b0b5bb" text-anchor="end">예시 이미지 · 실제 요금과 다를 수 있습니다</text>
+</svg>

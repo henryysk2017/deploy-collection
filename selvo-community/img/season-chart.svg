@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="Noto Sans KR, Apple SD Gothic Neo, sans-serif">
+<rect width="900" height="560" fill="#fff"/>
+<text x="60" y="66" font-size="22" font-weight="700" fill="#1f2937">시즌그리팅 국가별 주문 (12.1 - 12.14)</text>
+<text x="60" y="94" font-size="14" fill="#6b7280">총 107건 · 작년 같은 기간 61건</text>
+<g font-size="15" fill="#374151">
+<line x1="160" y1="130" x2="160" y2="480" stroke="#e5e7eb"/>
+<text x="148" y="166" text-anchor="end">미국</text><rect x="160" y="146" width="588" height="30" rx="4" fill="#16a34a"/><text x="758" y="167" font-weight="700">42</text>
+<text x="148" y="230" text-anchor="end">필리핀</text><rect x="160" y="210" width="378" height="30" rx="4" fill="#16a34a" opacity=".8"/><text x="548" y="231" font-weight="700">27</text>
+<text x="148" y="294" text-anchor="end">브라질</text><rect x="160" y="274" width="252" height="30" rx="4" fill="#16a34a" opacity=".65"/><text x="422" y="295" font-weight="700">18</text>
+<text x="148" y="358" text-anchor="end">독일</text><rect x="160" y="338" width="154" height="30" rx="4" fill="#16a34a" opacity=".5"/><text x="324" y="359" font-weight="700">11</text>
+<text x="148" y="422" text-anchor="end">기타</text><rect x="160" y="402" width="126" height="30" rx="4" fill="#9ca3af"/><text x="296" y="423" font-weight="700">9</text>
+</g>
+<text x="840" y="530" font-size="12" fill="#b0b5bb" text-anchor="end">예시 이미지</text>
+</svg>

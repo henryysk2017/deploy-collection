@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="Noto Sans KR, Apple SD Gothic Neo, sans-serif">
+<rect width="900" height="560" fill="#f4f5f7"/>
+<rect x="40" y="30" width="820" height="500" rx="12" fill="#fff" stroke="#dde1e5"/>
+<text x="70" y="78" font-size="22" font-weight="700" fill="#1f2937">국제우편물 배송조회</text>
+<text x="70" y="108" font-size="15" fill="#6b7280">등기번호 RR1234567890KR · K-Packet · 미국</text>
+<rect x="680" y="58" width="150" height="34" rx="17" fill="#fff4e5" stroke="#f0b35a"/>
+<text x="755" y="81" font-size="14" font-weight="700" fill="#b76e00" text-anchor="middle">12일째 변동 없음</text>
+<line x1="70" y1="132" x2="830" y2="132" stroke="#eef0f2"/>
+<g font-size="15">
+<line x1="96" y1="170" x2="96" y2="470" stroke="#d1d5db" stroke-width="2"/>
+<line x1="96" y1="170" x2="96" y2="410" stroke="#16a34a" stroke-width="3"/>
+<circle cx="96" cy="170" r="8" fill="#16a34a"/><text x="124" y="166" font-weight="700" fill="#1f2937">접수</text><text x="124" y="188" fill="#6b7280">12.01 14:22 · 서울강남우체국</text>
+<circle cx="96" cy="250" r="8" fill="#16a34a"/><text x="124" y="246" font-weight="700" fill="#1f2937">국제우편물류센터 도착</text><text x="124" y="268" fill="#6b7280">12.02 03:10 · 인천</text>
+<circle cx="96" cy="330" r="8" fill="#16a34a"/><text x="124" y="326" font-weight="700" fill="#1f2937">항공기 출발</text><text x="124" y="348" fill="#6b7280">12.03 22:45 · 인천</text>
+<circle cx="96" cy="410" r="9" fill="#fff" stroke="#16a34a" stroke-width="3"/><text x="124" y="406" font-weight="700" fill="#1f2937">도착국 도착 (통관 대기)</text><text x="124" y="428" fill="#6b7280">12.04 07:30 · 미국</text>
+<circle cx="96" cy="470" r="7" fill="#e5e7eb"/><text x="124" y="476" fill="#9ca3af">배달 준비 · 배달 완료</text>
+</g>
+<text x="830" y="515" font-size="12" fill="#b0b5bb" text-anchor="end">예시 이미지</text>
+</svg>
