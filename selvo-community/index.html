@@ -6,35 +6,41 @@
 <title>셀보 커뮤니티 시안</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; background: #f7f8fa; color: #1f2937; font-size: 14px; }
+body { font-family: 'Pretendard', 'Inter', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; background: #f7f8fa; color: #1f2937; font-size: 14px; }
 button, input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: none; }
 a { color: inherit; text-decoration: none; cursor: pointer; }
 
-.gnb { height: 58px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; padding: 0 24px; gap: 4px; position: sticky; top: 0; z-index: 20; }
-.logo { font-weight: 800; font-size: 20px; color: #16a34a; margin-right: 22px; letter-spacing: -0.5px; }
-.menu { padding: 7px 12px; border-radius: 7px; color: #374151; white-space: nowrap; }
+.gnb { height: 62px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; padding: 0 max(24px, calc((100% - 1560px) / 2)); gap: 6px; position: sticky; top: 0; z-index: 20; }
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; color: #166534; margin-right: 26px; letter-spacing: 2px; }
+.logo i { width: 28px; height: 28px; border-radius: 8px; background: #16a34a; color: #fff; font-style: normal; font-size: 18px; letter-spacing: 0; display: flex; align-items: center; justify-content: center; }
+.menu { padding: 8px 14px; border-radius: 8px; color: #374151; white-space: nowrap; font-size: 15.5px; }
 .menu:hover { background: #f3f4f6; }
 .menu.on { background: #e8f6ec; color: #15803d; font-weight: 700; }
 .newdot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #e03131; margin-left: 4px; vertical-align: top; }
-.gnb .right { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 13px; }
-.acct { border: 1px solid #d1d5db; border-radius: 7px; padding: 5px 10px; }
+.gnb .right { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 14px; }
+.gnb .uname { font-size: 15.5px; color: #374151; display: flex; gap: 8px; align-items: center; }
+.role { font-size: 12px; background: #e8f6ec; color: #15803d; border-radius: 5px; padding: 2px 7px; }
+.acct { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 14px; }
 
-.btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #d1d5db; background: #fff; border-radius: 7px; padding: 7px 14px; font-size: 13px; color: #374151; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d1d5db; background: #fff; border-radius: 10px; padding: 9px 16px; font-size: 13px; color: #374151; white-space: nowrap; }
 .btn:hover { background: #f9fafb; }
 .btn.main { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 700; }
 .btn.main:hover { background: #15803d; }
 .btn.main:disabled { background: #a7d8b6; border-color: #a7d8b6; cursor: not-allowed; }
-.btn.sm { padding: 4px 10px; font-size: 12px; }
+.btn.sm { padding: 5px 11px; font-size: 12px; border-radius: 7px; }
+.btn.lg { padding: 11px 20px; font-size: 15.5px; font-weight: 700; }
+.btn.outline { border-color: #16a34a; color: #15803d; font-weight: 700; }
 .btn.danger { color: #c92a2a; }
 
-.page { max-width: 1180px; margin: 0 auto; padding: 26px 30px 60px; }
+.page { max-width: 1600px; margin: 0 auto; padding: 26px 30px 60px; }
 .col { max-width: 820px; margin: 0 auto; }
 .title-row { display: flex; align-items: flex-end; margin-bottom: 18px; gap: 12px; }
-.title-row h1 { font-size: 24px; }
-.title-row p { color: #6b7280; font-size: 13px; margin-top: 4px; }
-.title-row .btn { margin-left: auto; }
-.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; }
+.title-row h1 { font-size: 23px; display: flex; gap: 10px; align-items: center; }
+.chip { font-size: 13.5px; font-weight: 500; background: #f1f3f5; border-radius: 14px; padding: 3px 12px; color: #374151; }
+.title-row p { color: #4b5563; font-size: 15px; margin-top: 8px; }
+.title-row .acts2 { margin-left: auto; display: flex; gap: 10px; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; }
 .muted { color: #6b7280; }
 .tag { font-size: 12px; color: #4b5563; font-weight: 700; }
 .tag.notice { color: #15803d; }
@@ -137,7 +143,8 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 .mytop .nm { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
 .mytop .nums { margin-left: auto; display: flex; gap: 28px; text-align: center; }
 .mytop .nums b { display: block; font-size: 20px; }
-.mytop .nums span { font-size: 12px; color: #6b7280; }
+.mytop .nums span { font-size: 12px; color: #6b7280; white-space: nowrap; }
+.mytop .nums { flex: none; }
 .nickedit { display: flex; gap: 6px; align-items: center; }
 .nickedit input { border: 1px solid #d1d5db; border-radius: 7px; padding: 6px 10px; width: 180px; }
 .mytabs { display: flex; gap: 0; border-bottom: 1px solid #e5e7eb; margin-bottom: 0; padding: 0 18px; }
@@ -163,6 +170,17 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 .up-add { width: 96px; height: 96px; border: 1.5px dashed #c4c9cf; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #6b7280; font-size: 12px; gap: 2px; cursor: pointer; background: #fff; }
 .up-add:hover { border-color: #16a34a; color: #15803d; }
 .up-add b { font-size: 22px; font-weight: 400; }
+.medal { display: inline-flex; vertical-align: -3px; cursor: help; }
+.medal svg { width: 17px; height: 19px; }
+.mp { display: flex; gap: 24px; align-items: flex-start; }
+.mpnav { width: 220px; flex: none; padding: 10px; }
+.mpnav a { display: block; padding: 10px 14px; border-radius: 8px; color: #6b7280; font-size: 14.5px; }
+.mpnav a.on { background: #e8f6ec; color: #15803d; font-weight: 700; }
+.mpbody { flex: 1; padding: 26px 30px; }
+.mpbody h2 { font-size: 18px; margin-bottom: 6px; }
+.frow { display: flex; gap: 20px; padding: 18px 0; border-top: 1px solid #f0f1f3; align-items: flex-start; }
+.frow .k { width: 150px; flex: none; font-weight: 700; font-size: 14px; padding-top: 7px; }
+.frow .v { flex: 1; }
 .tier { font-size: 11px; color: #15803d; border: 1px solid #16a34a; border-radius: 4px; padding: 0 6px; font-weight: 700; white-space: nowrap; }
 .hotlbl { color: #c2410c; font-weight: 700; }
 .vchk { font-size: 13px; color: #4b5563; display: flex; gap: 5px; align-items: center; cursor: pointer; white-space: nowrap; }
@@ -186,10 +204,10 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 <body>
 <div class="banner">시안입니다. 작성한 글과 댓글은 이 브라우저에만 저장됩니다. <button onclick="resetAll()">처음 상태로 되돌리기</button></div>
 <nav class="gnb">
-  <span class="logo">selvo</span>
-  <a class="menu" onclick="notYet()">상품목록</a><a class="menu" onclick="notYet()">주문/송장</a><a class="menu" onclick="notYet()">작업 현황</a><a class="menu" onclick="notYet()">마진·배송비 계산기</a><a class="menu" onclick="notYet()">요금제</a>
-  <a class="menu on" href="#/">커뮤니티<span class="newdot"></span></a>
-  <div class="right"><span class="acct">@fashion_people ▾</span><span>김연수</span><a class="btn sm" href="#/me">마이페이지</a></div>
+  <span class="logo"><i>S</i>selvo</span>
+  <a class="menu" onclick="notYet()">소싱</a><a class="menu" onclick="notYet()">상품목록</a><a class="menu" onclick="notYet()">주문/송장</a><a class="menu" onclick="notYet()">작업 현황</a><a class="menu" onclick="notYet()">마진·배송비 계산기</a><a class="menu" onclick="notYet()">요금제</a>
+  <a class="menu" id="m-comm" href="#/">커뮤니티<span class="newdot"></span></a>
+  <div class="right"><span class="acct">eBay @fashion_people ▾</span><span class="uname">김연수 <span class="role">대표</span></span><a class="btn" id="m-my" href="#/mypage">마이페이지</a></div>
 </nav>
 <main id="app"></main>
 <div class="toast" id="toast"></div>
@@ -199,8 +217,9 @@ const TAGS = ['질문', '정보·속보', '소싱', '배송·통관', '자유', 
 const BAD = ['시발', '씨발', 'ㅅㅂ', '병신', 'ㅂㅅ', '개새끼', '좆', '지랄', '꺼져', '미친놈', '미친년'];
 const REPORT_LIMIT = 3;
 const LIKE_GOAL = 10;
-const TIERS = { t1: '월 1천만+', t3: '월 3천만+', t5: '월 5천만+' };
-const KEY = 'selvo-community-proto-v4';
+const MEDAL_TEXT = '월 매출 1,000만 원 이상 셀러 (eBay 연동 매출 기준, 매달 자동 갱신)';
+const MEDAL_SVG = '<svg viewBox="0 0 17 19"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>';
+const KEY = 'selvo-community-proto-v5';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -209,12 +228,12 @@ const H = 3600e3, D = 24 * H;
 function seed() {
   const t = now();
   return {
-    me: { nick: '셀보셀러', agreed: false, joined: '셀보 8개월', restrictedUntil: null, tier: 't3', showTier: true },
+    me: { nick: '셀보셀러', agreed: false, joined: '셀보 8개월', restrictedUntil: null, medal: true, showMedal: true },
     users: {
       u1: { nick: '새벽발송', joined: '셀보 6개월' },
-      u2: { nick: '포장장인', joined: '셀보 1년', tier: 't5' },
-      u3: { nick: 'kpop박스', joined: '셀보 4개월', tier: 't1' },
-      u4: { nick: '레고왕', joined: '셀보 9개월', tier: 't3' },
+      u2: { nick: '포장장인', joined: '셀보 1년', medal: true },
+      u3: { nick: 'kpop박스', joined: '셀보 4개월', medal: true },
+      u4: { nick: '레고왕', joined: '셀보 9개월', medal: true },
       u5: { nick: '서울셀러', joined: '셀보 1개월' },
       u6: { nick: '빠른배대지', joined: '셀보 1개월' }
     },
@@ -248,8 +267,8 @@ function resetAll() { S = seed(); save(); location.hash = '#/'; render(); toast(
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function nick(id) { return id === ME ? S.me.nick : (S.users[id] ? S.users[id].nick : '알 수 없음'); }
 function joined(id) { return id === ME ? S.me.joined : (S.users[id] ? S.users[id].joined : ''); }
-function tierOf(id) { if (id === ME) return S.me.showTier ? S.me.tier : null; return S.users[id] ? S.users[id].tier || null : null; }
-function tierBadge(id) { const t = tierOf(id); return t ? `<span class="tier" title="eBay 연동 매출 기준, 매달 자동 갱신">✓ 매출 인증 ${TIERS[t]}</span>` : ''; }
+function tierOf(id) { if (id === ME) return S.me.medal && S.me.showMedal; return !!(S.users[id] && S.users[id].medal); }
+function tierBadge(id) { return tierOf(id) ? `<span class="medal" title="${MEDAL_TEXT}">${MEDAL_SVG}</span>` : ''; }
 function hot(n) { return n >= LIKE_GOAL; }
 function ago(at) {
   const d = now() - at;
@@ -284,8 +303,11 @@ function render() {
   if ((m = h.match(/^#\/post\/(\d+)/))) app.innerHTML = viewPost(+m[1]);
   else if ((m = h.match(/^#\/edit\/(\d+)/))) app.innerHTML = viewWrite(+m[1]);
   else if (h.startsWith('#/write')) app.innerHTML = viewWrite();
+  else if (h.startsWith('#/mypage')) app.innerHTML = viewMyPage();
   else if ((m = h.match(/^#\/me(?:\/(\w+))?/))) app.innerHTML = viewMe(m[1] || 'posts');
   else app.innerHTML = viewList();
+  document.getElementById('m-comm').classList.toggle('on', !h.startsWith('#/mypage'));
+  document.getElementById('m-my').classList.toggle('outline', h.startsWith('#/mypage'));
   afterRender();
 }
 function afterRender() {
@@ -328,12 +350,12 @@ function viewList() {
   const myC = S.comments.filter(c => c.author === ME && !c.deleted).length;
   const myHot = S.posts.filter(p => p.author === ME && !p.deleted && hot(p.likes.length)).length + S.comments.filter(c => c.author === ME && !c.deleted && hot(c.likes.length)).length;
   return `<div class="page">
-    <div class="title-row"><div><h1>커뮤니티</h1><p>셀러끼리 묻고 답하는 곳</p></div>
-      <button class="btn main" onclick="goWrite()">글쓰기</button></div>
+    <div class="title-row"><div><h1>커뮤니티 <span class="chip">${esc(S.me.nick)}</span></h1><p>셀러끼리 묻고 답하는 곳입니다. 커뮤니티에서는 닉네임만 보입니다.</p></div>
+      <div class="acts2"><a class="btn lg" href="#/me">내 활동</a><button class="btn main lg" onclick="goWrite()">✏️ 글쓰기</button></div></div>
     <div class="tabs">
       ${['전체'].concat(TAGS).map(t => `<button class="tab ${LV.tag === t ? 'on' : ''}" onclick="setTag('${t}')">${t}</button>`).join('')}
       <div class="tools">
-        <label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">매출 인증 셀러 글만</label>
+        <label class="vchk" title="${MEDAL_TEXT}"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">${MEDAL_SVG.replace('<svg', '<svg style="width:14px;height:16px"')} 메달 셀러 글만</label>
         ${sortBar(LV.sort, 'setSort')}
         <input class="search" id="q" placeholder="제목·내용 검색">
       </div>
@@ -347,10 +369,11 @@ function viewList() {
         <div class="card"><h3>내 활동</h3>
           <div class="stat"><span>내가 쓴 글</span><b>${mine}</b></div>
           <div class="stat"><span>내가 쓴 댓글</span><b>${myC}</b></div>
+          <div class="stat"><span>좋아요 누른 글</span><b>${S.posts.filter(p => !p.deleted && p.likes.includes(ME)).length}</b></div>
           <div class="stat"><span>좋아요 ${LIKE_GOAL}개 달성</span><b>${myHot}</b></div>
           <a class="link" href="#/me" style="display:inline-block; margin-top:8px">내 활동 전체 보기</a></div>
         <div class="card"><h3>이렇게 운영됩니다</h3>
-          <div class="small" style="color:#4b5563; font-size:12.5px; line-height:1.75">· 좋아요 ${LIKE_GOAL}개를 받은 글은 <span class="hotlbl">인기글</span>, 댓글은 <span class="hotlbl">인기 댓글</span>로 표시됩니다<br>· <span class="tier">✓ 매출 인증</span> 배지는 eBay 연동 매출 기준으로 자동으로 붙고 매달 갱신됩니다</div>
+          <div class="small" style="color:#4b5563; font-size:12.5px; line-height:1.75">· 좋아요 ${LIKE_GOAL}개를 받은 글은 <span class="hotlbl">인기글</span>, 댓글은 <span class="hotlbl">인기 댓글</span>로 표시됩니다<br>· 월 매출 1,000만 원 이상 셀러에게는 닉네임 옆에 ${MEDAL_SVG.replace('<svg', '<svg style="width:14px;height:16px;vertical-align:-3px"')} 메달이 붙습니다. eBay 연동 매출 기준으로 매달 갱신됩니다</div>
           <a class="link" style="display:inline-block; margin-top:10px" onclick="showRules()">커뮤니티 이용 규칙</a></div>
       </div>
     </div></div>`;
@@ -625,17 +648,15 @@ function viewMe(tab) {
     : '<div class="empty">아직 쓴 댓글이 없습니다</div>';
   if (tab === 'liked') rows = liked.length ? liked.map(p => `<div class="mrow"><div class="body" onclick="location.hash='#/post/${p.id}'"><span class="tag">${esc(p.tag)}</span><div class="t">${esc(p.title)}</div>
       <div class="meta"><span class="nick">${esc(nick(p.author))}</span><span>${ago(p.at)}</span><span>👍 ${p.likes.length}</span><span>💬 ${cmtCount(p.id)}</span></div></div></div>`).join('')
-    : '<div class="empty">좋아요한 글이 없습니다</div>';
+    : '<div class="empty">좋아요 누른 글이 없습니다</div>';
   return `<div class="page"><div class="col">
     <a class="back" href="#/">← 커뮤니티로</a>
+    <div class="title-row" style="margin-bottom:14px"><div><h1>내 활동</h1></div></div>
     <div class="card mytop">
       <div class="avatar">${esc(S.me.nick.slice(0, 1))}</div>
       <div>
-        ${nickEditing ? `<div class="nickedit"><input id="nk" maxlength="12" value="${esc(S.me.nick)}"><button class="btn main sm" onclick="saveNick()">저장</button><button class="btn sm" onclick="nickEditing=false; render()">취소</button></div><div class="ferr" id="nkerr"></div>`
-          : `<div class="nm">${esc(S.me.nick)} <button class="btn sm" onclick="nickEditing=true; render()">닉네임 변경</button></div>`}
-        <div class="small" style="margin-top:4px">${S.me.joined} · 커뮤니티에서는 닉네임만 보입니다</div>
-        <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap"><span class="tier">✓ 매출 인증 ${TIERS[S.me.tier]}</span>
-          <label class="vchk" style="font-size:12px"><input type="checkbox" ${S.me.showTier ? 'checked' : ''} onchange="S.me.showTier=this.checked; save(); render()">커뮤니티에 배지 표시</label></div>
+        <div class="nm">${esc(S.me.nick)} ${tierBadge(ME)}</div>
+        <div class="small" style="margin-top:4px">${S.me.joined} · <a class="link" style="font-size:12px" href="#/mypage">프로필 설정</a></div>
       </div>
       <div class="nums"><div><b>${myPosts.length}</b><span>쓴 글</span></div><div><b>${myCs.length}</b><span>댓글</span></div><div><b>${likesGot}</b><span>받은 좋아요</span></div><div><b>${hotCnt}</b><span>좋아요 ${LIKE_GOAL}개 달성</span></div></div>
     </div>
@@ -643,7 +664,7 @@ function viewMe(tab) {
       <div class="mytabs">
         <a class="mytab ${tab === 'posts' ? 'on' : ''}" href="#/me/posts">내가 쓴 글 ${myPosts.length}</a>
         <a class="mytab ${tab === 'comments' ? 'on' : ''}" href="#/me/comments">내가 쓴 댓글 ${myCs.length}</a>
-        <a class="mytab ${tab === 'liked' ? 'on' : ''}" href="#/me/liked">좋아요한 글 ${liked.length}</a>
+        <a class="mytab ${tab === 'liked' ? 'on' : ''}" href="#/me/liked">좋아요 누른 글 ${liked.length}</a>
         <div style="margin-left:auto; align-self:center">${tab === 'comments' ? sortBar(MS === 'cmt' ? 'new' : MS, 'setMySort').replace(/ · <button[^>]*>댓글순<\/button>/, '') : sortBar(MS, 'setMySort')}</div>
       </div>
       ${rows}
@@ -651,13 +672,34 @@ function viewMe(tab) {
     <div class="small" style="margin-top:14px">시안용: <a class="link" style="font-size:12px" onclick="S.me.restrictedUntil=now()+7*D; save(); toast('7일 제한 상태로 바꿨습니다. 글쓰기를 눌러 보세요')">제재 상태 미리 보기</a></div>
   </div></div>`;
 }
+function viewMyPage() {
+  return `<div class="page" style="max-width:1200px">
+    <div class="title-row"><div><h1>마이페이지</h1><p>셀보 계정과 셀러 정보를 관리합니다.</p></div></div>
+    <div class="mp">
+      <div class="card mpnav">
+        <a onclick="notYet()">기본 정보</a><a onclick="notYet()">eBay 계정 연동</a><a onclick="notYet()">배송·송장 설정</a><a onclick="notYet()">팀원 관리</a><a onclick="notYet()">플랜·결제</a><a class="on">커뮤니티 프로필</a>
+      </div>
+      <div class="card mpbody">
+        <h2>커뮤니티 프로필</h2>
+        <div class="small" style="font-size:13px; margin-bottom:14px">커뮤니티에서는 실명과 eBay 아이디 대신 여기서 정한 닉네임만 보입니다.</div>
+        <div class="frow"><div class="k">닉네임</div><div class="v">
+          <div class="nickedit"><input id="nk" maxlength="12" value="${esc(S.me.nick)}" style="width:240px"><button class="btn main sm" onclick="saveNick()">저장</button></div>
+          <div class="ferr" id="nkerr"></div><div class="small">2~12자, 다른 셀러와 겹치지 않게 정해 주세요</div></div></div>
+        <div class="frow"><div class="k">셀러 메달</div><div class="v">
+          ${S.me.medal ? `<div style="display:flex; gap:8px; align-items:center; font-size:14px">${MEDAL_SVG.replace('<svg', '<svg style="width:20px;height:22px"')} <b>메달 획득</b><span class="muted">· 월 매출 1,000만 원 이상</span></div>
+          <label class="vchk" style="margin-top:10px"><input type="checkbox" ${S.me.showMedal ? 'checked' : ''} onchange="S.me.showMedal=this.checked; save(); render(); toast(this.checked ? '메달을 표시합니다' : '메달을 숨깁니다')">커뮤니티에서 닉네임 옆에 메달 표시</label>` : '<span class="muted">아직 메달이 없습니다</span>'}
+          <div class="small" style="margin-top:8px">eBay 연동 매출 기준으로 매달 1일에 자동으로 갱신됩니다. 매출 금액은 다른 셀러에게 보이지 않습니다.</div></div></div>
+        <div class="frow"><div class="k">내 활동</div><div class="v"><a class="btn sm" href="#/me">내가 쓴 글·댓글·좋아요 누른 글 보기</a></div></div>
+      </div>
+    </div></div>`;
+}
 function saveNick() {
   const v = document.getElementById('nk').value.trim();
   const err = document.getElementById('nkerr');
   if (v.length < 2) { err.textContent = '2자 이상 입력해 주세요.'; return; }
   if (findBad(v).length) { err.textContent = '사용할 수 없는 단어가 포함되어 있습니다.'; return; }
   if (Object.values(S.users).some(u => u.nick === v)) { err.textContent = '이미 사용 중인 닉네임입니다.'; return; }
-  S.me.nick = v; nickEditing = false; save(); render(); toast('닉네임을 바꿨습니다');
+  S.me.nick = v; save(); render(); toast('닉네임을 바꿨습니다');
 }
 
 /* ---------- rules modal ---------- */
