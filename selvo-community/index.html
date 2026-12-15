@@ -216,7 +216,7 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 <div class="toast" id="toast"></div>
 
 <script>
-const TAGS = ['질문', '정보·속보', '소싱', '배송·통관', '자유', '기능건의'];
+const TAGS = ['소통', '질문', '정보·속보', '소싱', '배송·통관', '기능건의'];
 const BAD = ['시발', '씨발', 'ㅅㅂ', '병신', 'ㅂㅅ', '개새끼', '좆', '지랄', '꺼져', '미친놈', '미친년'];
 const REPORT_LIMIT = 3;
 const LIKE_GOAL = 10;
@@ -233,7 +233,7 @@ function medalSvg(t, w) {
     : `<path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="${m.star}"/>`;
   return `<svg viewBox="0 0 17 19" style="width:${w}px;height:${h}px"><path d="M4 0h3l2 5H6z" fill="${m.ribbon[0]}"/><path d="M13 0h-3L8 5h3z" fill="${m.ribbon[1]}"/><circle cx="8.5" cy="12" r="6.3" fill="${m.fill}" stroke="${m.stroke}" stroke-width="1.2"/>${mark}</svg>`;
 }
-const KEY = 'selvo-community-proto-v6';
+const KEY = 'selvo-community-proto-v7';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -257,7 +257,9 @@ function seed() {
       { id: 3, images: ['img/season-chart.svg'], author: 'u3', tag: '소싱', title: '연말 시즌그리팅, 올해 반응 공유합니다', body: '작년보다 문의가 빨리 들어오네요. 미국, 필리핀, 브라질 순서로 많이 나가고 있습니다.\n예약판매로 먼저 올려두고 입고되면 발송하는 방식으로 하고 있어요.', at: t - 5 * H, likes: Array.from({length: 35}, (_, i) => 'y' + i), views: 188 },
       { id: 4, images: ['img/ems-rate.svg'], author: 'u2', tag: '배송·통관', title: 'EMS 프리미엄 호주 요금 바뀐 거 보셨나요', body: '셀보 배송비 카드에도 반영됐는지 확인해 봤는데 반영되어 있네요. 기존에 올려둔 리스팅 가격은 한번 점검해 보시는 게 좋겠습니다.', at: t - 1 * D, likes: Array.from({length: 21}, (_, i) => 'z' + i), views: 120 },
       { id: 5, images: ['img/bulk-print.svg'], author: 'u4', tag: '기능건의', title: '주문/송장에서 여러 건 한 번에 출력되면 좋겠어요', body: '하루 30건 넘어가면 하나씩 누르는 게 꽤 걸립니다. 체크박스로 골라서 한 번에 출력되면 좋겠어요.', at: t - 1 * D - 3 * H, likes: Array.from({length: 7}, (_, i) => 'w' + i), views: 96 },
-      { id: 6, images: ['img/packing.svg'], author: 'u5', tag: '자유', title: '드디어 첫 판매 했습니다', body: '리스팅 올리고 3주 만이네요. 포장할 때 손이 떨렸습니다 ㅎㅎ\n다들 첫 판매 때 기억나시나요?', at: t - 2 * D, likes: Array.from({length: 4}, (_, i) => 'v' + i), views: 143 }
+      { id: 6, images: ['img/packing.svg'], author: 'u5', tag: '소통', title: '드디어 첫 판매 했습니다', body: '리스팅 올리고 3주 만이네요. 포장할 때 손이 떨렸습니다 ㅎㅎ\n다들 첫 판매 때 기억나시나요?', at: t - 2 * D, likes: Array.from({length: 4}, (_, i) => 'v' + i), views: 143 },
+      { id: 7, author: 'u4', tag: '소통', title: '오늘 다들 포장 몇 개 하셨어요?', body: '저는 오늘 47개 했는데 테이프가 먼저 떨어졌네요 ㅋㅋ\n연말이라 그런지 주문이 몰려서 허리가 아프네요. 다들 포장할 때 쓰는 꿀템 있으면 공유해 주세요.', at: t - 3 * H, likes: Array.from({length: 9}, (_, i) => 'p' + i), views: 87 },
+      { id: 8, author: 'u3', tag: '소통', title: '내년 목표 하나씩 적고 가요', body: '저는 월 매출 지금의 두 배, 그리고 쇼피 진출입니다.\n적어두면 왠지 이뤄질 것 같아서요. 다들 내년 목표 뭔가요?', at: t - 20 * H, likes: Array.from({length: 14}, (_, i) => 'q' + i), views: 156 }
     ],
     comments: [
       { id: 11, postId: 2, author: 'u2', parent: null, body: '저도 이번 달 3건 정도 멈췄다가 4주차에 다 풀렸어요. 구매자한테는 트래킹 화면 캡처 보내면서 연말이라 지연된다고 먼저 메시지 보내니까 분쟁은 없었습니다.', at: t - 1 * H, likes: Array.from({length: 18}, (_, i) => 'a' + i), reports: [] },
@@ -265,7 +267,10 @@ function seed() {
       { id: 13, postId: 2, author: 'u1', parent: 12, body: 'EMS로 바꾸면 배송비 차이 얼마나 나세요?', at: t - 30 * 60e3, likes: ['c1'], reports: [] },
       { id: 14, postId: 2, author: 'u6', parent: null, body: '여기 댓글로 저희 배송대행 홍보합니다~ 최저가 보장 카톡 주세요', at: t - 20 * 60e3, likes: [], reports: ['r1', 'r2'] },
       { id: 15, postId: 6, author: 'u2', parent: null, body: '축하드려요! 첫 판매 때 포장만 30분 했던 기억이 나네요.', at: t - 1 * D, likes: Array.from({length: 5}, (_, i) => 'd' + i), reports: [] },
-      { id: 16, postId: 3, author: 'u1', parent: null, body: '예약판매로 올리실 때 발송 기한은 며칠로 잡으세요?', at: t - 3 * H, likes: ['e1', 'e2'], reports: [] }
+      { id: 16, postId: 3, author: 'u1', parent: null, body: '예약판매로 올리실 때 발송 기한은 며칠로 잡으세요?', at: t - 3 * H, likes: ['e1', 'e2'], reports: [] },
+      { id: 17, postId: 7, author: 'u2', parent: null, body: '테이프 커터기 하나 사세요. 손목이 살아납니다.', at: t - 2 * H, likes: ['f1', 'f2', 'f3'], reports: [] },
+      { id: 18, postId: 8, author: 'u1', parent: null, body: '저는 아마존 입점이요! 올해는 이베이만으로 벅찼네요.', at: t - 18 * H, likes: ['g1', 'g2'], reports: [] },
+      { id: 19, postId: 8, author: 'u5', parent: null, body: '첫 판매 했으니 내년엔 월 100건 넘기는 게 목표입니다 ㅎㅎ', at: t - 10 * H, likes: ['h1', 'h2', 'h3', 'h4'], reports: [] }
     ],
     postReports: {}
   };
