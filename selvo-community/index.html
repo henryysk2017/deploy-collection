@@ -119,6 +119,7 @@ a { color: inherit; text-decoration: none; cursor: pointer; }
 .reply { margin-left: 34px; border-left: 2px solid #eef0f2; padding-left: 14px; border-top: none; padding-bottom: 4px; }
 .adopt { border: 1px solid #16a34a !important; color: #15803d !important; border-radius: 6px; padding: 3px 10px; font-weight: 700; }
 .popnote { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:10px; padding:10px 14px; font-size:13px; margin:0 0 12px; }
+.asknote { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 4px 0 18px; }
 .hidden { color: #9ca3af; font-size: 13px; background: #f7f8fa; border-radius: 6px; padding: 10px 12px; margin: 6px 0; }
 .rbox { margin: 8px 0 0 34px; }
 
@@ -222,6 +223,7 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 
 <script>
 const NOTICE = '공지사항';
+const RULES = ["욕설, 비방, 특정인 저격 금지", "홍보·광고 글과 같은 글 반복 금지", "내 정보든 다른 셀러 정보든 개인정보 공개 금지 (eBay 아이디, 연락처, 이메일, 주소, 주문·송장 번호 등)", "결제·환불·계정 문의는 커뮤니티에 올릴 수 없습니다. 마이페이지 > 문의하기를 이용해 주세요"];
 const POPULAR = '인기글';
 const POP_DAYS = 7;
 const TAGS = ['소통', '질문', '정보·속보', '소싱', '배송·통관', '기능건의'];
@@ -231,7 +233,7 @@ const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
 const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
 function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
-const KEY = 'selvo-community-proto-v15';
+const KEY = 'selvo-community-proto-v16';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -253,7 +255,7 @@ function seed() {
     seq: 100,
     posts: [
       { id: 901, author: 'ops', tag: NOTICE, title: '셀보 커뮤니티를 열었습니다', body: '셀보를 쓰는 셀러끼리 묻고 답하는 공간을 열었습니다.\n\n· 커뮤니티에서는 실명과 eBay 아이디 대신 닉네임만 보입니다. 닉네임은 내 활동에서 바꿀 수 있습니다.\n· 좋아요 10개를 받은 글과 댓글은 인기글, 인기 댓글로 표시됩니다.\n· 월 매출 기준으로 셀러 메달이 붙습니다.\n\n불편한 점이나 바라는 기능은 기능건의 탭에 남겨 주세요.', at: t - 3 * D, likes: Array.from({length: 23}, (_, i) => 'n' + i), views: 640 },
-      { id: 902, author: 'ops', tag: NOTICE, title: '커뮤니티 이용 규칙 안내', body: '모두가 편하게 쓸 수 있도록 아래 규칙을 지켜 주세요.\n\n· 욕설, 비방, 특정인 저격 금지\n· 홍보·광고 글과 같은 글 반복 금지\n· 다른 셀러의 개인정보 공개 금지\n\n규칙을 어기면 경고, 7일 이용 제한, 영구 이용 제한 순으로 제재됩니다. 제재는 커뮤니티에만 적용되고 셀보 다른 기능은 그대로 쓸 수 있습니다.', at: t - 3 * D + 60e3, likes: Array.from({length: 8}, (_, i) => 'o' + i), views: 412 },
+      { id: 902, author: 'ops', tag: NOTICE, title: '커뮤니티 이용 규칙 안내', body: '모두가 편하게 쓸 수 있도록 아래 규칙을 지켜 주세요.\n\n· 욕설, 비방, 특정인 저격 금지\n· 홍보·광고 글과 같은 글 반복 금지\n· 내 정보든 다른 셀러 정보든 개인정보 공개 금지 (eBay 아이디, 연락처, 이메일, 주소, 주문·송장 번호 등)\n· 결제·환불·계정 문의는 커뮤니티에 올릴 수 없습니다. 마이페이지 > 문의하기를 이용해 주세요\n\n규칙을 어기면 경고, 7일 이용 제한, 영구 이용 제한 순으로 제재됩니다. 제재는 커뮤니티에만 적용되고 셀보 다른 기능은 그대로 쓸 수 있습니다.', at: t - 3 * D + 60e3, likes: Array.from({length: 8}, (_, i) => 'o' + i), views: 412 },
       { id: 903, author: 'ops', tag: NOTICE, title: '12월 2주차 eBay 마켓 브리핑', body: '이번 주 커뮤니티에서 많이 나온 이야기를 정리했습니다.\n\n1. 연말 배송 지연 문의가 늘고 있습니다. 미국행은 구매자에게 미리 안내해 주세요.\n2. EMS 프리미엄 일부 국가 요금이 바뀌었습니다. 셀보 배송비 카드에는 반영되어 있습니다.\n3. 인기 주제: 시즌그리팅 소싱, K-Packet 지연 대응', at: t - 8 * H, likes: Array.from({length: 15}, (_, i) => 'r' + i), views: 305 },
       { id: 2, popularAt: t - 1 * H, author: 'u1', tag: '질문', title: '요즘 미국행 K-Packet 배송 다들 얼마나 걸리세요?', body: '이번 달 들어 트래킹이 멈춘 건이 몇 개 있어서요.\n보통 2주 안에 도착했는데 지금 3주째인 건도 있습니다. 다른 분들도 비슷한지, 구매자한테는 어떻게 안내하시는지 궁금합니다.', at: t - 2 * H, likes: ['u2','u3','u4','x1','x2','x3','x4','x5','x6','x7','x8','x9','x10','x11','x12','x13','x14','x15','x16','x17','x18','x19','x20','x21','x22','x23','x24','x25','x26','x27','x28','x29','x30','x31','x32','x33','x34','x35','x36','x37','x38','x39'], views: 214, images: ['img/tracking.svg'] },
       { id: 3, popularAt: t - 3 * H, images: ['img/season-chart.svg'], author: 'u3', tag: '소싱', title: '연말 시즌그리팅, 올해 반응 공유합니다', body: '작년보다 문의가 빨리 들어오네요. 미국, 필리핀, 브라질 순서로 많이 나가고 있습니다.\n예약판매로 먼저 올려두고 입고되면 발송하는 방식으로 하고 있어요.', at: t - 5 * H, likes: Array.from({length: 35}, (_, i) => 'y' + i), views: 188 },
@@ -469,7 +471,7 @@ function viewPost(id) {
 }
 function reportPop(handler, already) {
   if (already) return `<div class="pop"><div class="h">이미 신고한 글입니다</div></div>`;
-  return `<div class="pop"><div class="h">신고하기</div>${['욕설·비방', '홍보·광고', '도배·같은 글 반복', '기타'].map(r => `<button data-r="${r}" onclick="${handler}">${r}</button>`).join('')}</div>`;
+  return `<div class="pop"><div class="h">신고하기</div>${['욕설·비방', '홍보·광고', '도배·같은 글 반복', '개인정보 노출', '결제·계정 문의', '기타'].map(r => `<button data-r="${r}" onclick="${handler}">${r}</button>`).join('')}</div>`;
 }
 function commentInput(key, parentId) {
   if (restricted()) return key === 'root' ? restrictBox() : '';
@@ -599,20 +601,21 @@ function viewWrite(editId) {
     <a class="back" onclick="history.back()">← 돌아가기</a>
     <div class="card form">
       <h1>${editing ? '글 수정' : '글쓰기'}</h1>
+      <div class="asknote">💳 결제·환불·계정 문의는 커뮤니티에 올릴 수 없습니다. <a class="link" onclick="notYet()">마이페이지 &gt; 문의하기</a>를 이용해 주세요.</div>
       <div class="lab">태그 <span class="req">*</span></div>
       <div class="tgs">${TAGS.map(t => `<button class="tg ${W.tag === t ? 'on' : ''}" onclick="W.tag='${t}'; keepScroll(render)">${t}</button>`).join('')}</div>
       <div class="lab">제목 <span class="req">*</span></div>
       <input class="field" id="wt" maxlength="60" placeholder="제목을 입력해 주세요" value="${esc(W.title)}" oninput="W.title=this.value; document.getElementById('wtc').textContent=this.value.length+' / 60'; chk()">
       <div class="cnt" id="wtc">${W.title.length} / 60</div>
       <div class="lab">내용 <span class="req">*</span></div>
-      <textarea class="field" id="wb" placeholder="자유롭게 써주세요" oninput="W.body=this.value; chk()">${esc(W.body)}</textarea>
+      <textarea class="field" id="wb" placeholder="자유롭게 써주세요. eBay 아이디, 연락처, 주문·송장 번호 같은 개인정보는 쓰지 마세요." oninput="W.body=this.value; chk()">${esc(W.body)}</textarea>
       <div class="errbox" id="werr"></div>
       <div class="lab">사진 <span class="muted" style="font-weight:400; font-size:12px">최대 5장 · 첫 장이 목록 썸네일로 보입니다</span></div>
       <div class="uploads" id="ups">${uploadsHtml()}</div>
       <input type="file" id="wf" accept="image/*" multiple style="display:none" onchange="addImages(this.files); this.value=''">
       <div class="small" style="margin-bottom:18px">JPG·PNG·GIF·WebP, 장당 10MB까지</div>
       ${S.me.agreed ? '' : `<div class="rules"><div class="lab" style="margin:0">커뮤니티 이용 규칙</div>
-        <ul><li>욕설, 비방, 특정인 저격 금지</li><li>홍보·광고 글과 같은 글 반복 금지</li><li>어기면 경고, 7일 이용 제한, 영구 이용 제한 순으로 제재됩니다</li></ul>
+        <ul>${RULES.map(r => `<li>${r}</li>`).join('')}<li>어기면 경고, 7일 이용 제한, 영구 이용 제한 순으로 제재됩니다</li></ul>
         <label class="chk"><input type="checkbox" id="wa" onchange="chk()"> 이용 규칙을 확인했고 동의합니다 <span class="muted" style="font-weight:400; font-size:12px">(처음 1회만)</span></label></div>`}
       <div class="foot"><button class="btn" onclick="history.back()">취소</button><button class="btn main" id="wsub" onclick="submitPost()" disabled>${editing ? '수정 완료' : '등록'}</button></div>
     </div></div></div>`;
@@ -798,7 +801,7 @@ function showRules(needAgree, cb) {
   wrap.innerHTML = `<div class="card" style="width:460px;max-width:92vw;padding:24px 26px">
     <div style="font-size:17px;font-weight:800;margin-bottom:10px">커뮤니티 이용 규칙</div>
     <ul style="margin:0 0 14px 18px;font-size:13.5px;color:#4b5563;line-height:1.9">
-      <li>욕설, 비방, 특정인 저격 금지</li><li>홍보·광고 글과 같은 글 반복 금지</li><li>다른 셀러의 개인정보 공개 금지</li>
+      ${RULES.map(r => `<li>${r}</li>`).join('')}
       <li>어기면 경고, 7일 이용 제한, 영구 이용 제한 순으로 제재됩니다</li><li>제재는 커뮤니티에만 적용되고 셀보 다른 기능은 그대로 쓸 수 있습니다</li></ul>
     <div style="display:flex;justify-content:flex-end;gap:8px">${needAgree ? '<button class="btn" id="rc">취소</button><button class="btn main" id="ra">동의하고 등록</button>' : '<button class="btn main" id="rc">닫기</button>'}</div></div>`;
   document.body.appendChild(wrap);
