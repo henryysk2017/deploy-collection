@@ -225,7 +225,7 @@ const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
 const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
 function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
-const KEY = 'selvo-community-proto-v10';
+const KEY = 'selvo-community-proto-v11';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -234,7 +234,7 @@ const H = 3600e3, D = 24 * H;
 function seed() {
   const t = now();
   return {
-    me: { nick: 'fashionpeople', agreed: false, joined: '셀보 8개월', restrictedUntil: null, medal: true, showMedal: true },
+    me: { nick: 'seller0315', agreed: false, joined: '셀보 8개월', restrictedUntil: null, medal: true, showMedal: true },
     users: {
       ops: { nick: '셀보 운영팀', joined: '', staff: true },
       u1: { nick: '새벽발송', joined: '셀보 6개월' },
