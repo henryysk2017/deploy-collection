@@ -57,7 +57,8 @@ selvo
 
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
-<select aria-label="주문 기간" value="{{rangeVal}}" onChange="{{onRange}}" style="border: 1px solid #D1D5DB; border-radius: 8px; padding: 8px; font-size: 13px; background: #FFFFFF"><option value="90">최근 90일 (기본)</option><option value="today">오늘</option><option value="yday">어제</option><option value="tw">이번 주</option><option value="lw">지난주</option><option value="tm">이번 달</option><option value="lm">지난달</option><option value="ty">올해</option><option value="ly">작년</option></select>
+<sc-if value="{{isSent}}" hint-placeholder-val="{{ true }}"><select aria-label="기간" value="{{rangeVal}}" onChange="{{onRange}}" style="border: 1px solid #D1D5DB; border-radius: 8px; padding: 8px; font-size: 13px; background: #FFFFFF"><option value="tm">이번 달</option><option value="lm">지난달</option><option value="m3">최근 3개월</option><option value="m6">최근 6개월</option><option value="m12">최근 12개월</option><option value="custom">직접 선택</option></select>
+<sc-if value="{{showCustom}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #4B5563"><input type="date" aria-label="시작일" value="{{cFrom}}" onChange="{{onCFrom}}" style="border: 1px solid #D1D5DB; border-radius: 8px; padding: 6px 8px; font-size: 13px">~<input type="date" aria-label="종료일" value="{{cTo}}" onChange="{{onCTo}}" style="border: 1px solid #D1D5DB; border-radius: 8px; padding: 6px 8px; font-size: 13px"><button onClick="{{applyCustom}}" style="border: none; background: #111827; color: #FFFFFF; border-radius: 8px; padding: 8px 12px; font-size: 13px">적용</button></span></sc-if></sc-if>
 <span style="position: relative; display: inline-flex; align-items: center"><input type="text" aria-label="{{searchLabel}}" placeholder="{{searchPh}}" value="{{query}}" onChange="{{onQuery}}" style="width: 260px; border: 1px solid #D1D5DB; border-radius: 8px; padding: 8px 28px 8px 10px; font-size: 13px"><sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearQuery}}" aria-label="검색어 지우기" style="position: absolute; right: 6px; border: none; background: none; padding: 0 4px; font-size: 13px; color: #6B7280">✕</button></sc-if></span>
 </div>
 <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4B5563">
@@ -66,6 +67,8 @@ selvo
 </div>
 </div>
 
+<sc-if value="{{isSent}}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 13px; color: #4B5563; margin-bottom: -6px">{{periodLabel}}</div>
 <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 8px; padding: 18px; display: flex; align-items: stretch">
 <sc-for list="{{flow}}" as="fc" hint-placeholder-count="3">
 <sc-if value="{{fc.hasMinus}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 18px; color: #9CA3AF; font-size: 11px; text-align: center; white-space: nowrap; gap: 6px"><span style="width: 26px; height: 26px; border-radius: 999px; background: #F3F4F6; color: #6B7280; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>{{fc.minus}}</span></div></sc-if>
@@ -77,6 +80,7 @@ selvo
 </div>
 </sc-for>
 </div>
+</sc-if>
 
 <sc-if value="{{isOrders}}" hint-placeholder-val="{{ true }}">
 <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 8px; overflow-x: auto">
@@ -108,44 +112,6 @@ selvo
 </tbody>
 </table>
 </div>
-</sc-if>
-
-<sc-if value="{{isProd}}" hint-placeholder-val="{{ false }}">
-<div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 8px; overflow-x: auto">
-<table class="t" style="min-width: 1000px">
-<thead><tr>
-<th scope="col" style="width: 32%">리스팅</th>
-<th scope="col" style="text-align: right">판매 수량</th>
-<th scope="col" style="text-align: right">eBay 주문 수익</th>
-<th scope="col" style="text-align: right">원가</th>
-<th scope="col" style="text-align: right">배송비</th>
-<th scope="col" style="text-align: right">관세</th>
-<th scope="col" style="text-align: right">순수익</th>
-<th scope="col" style="text-align: right">마진</th>
-</tr></thead>
-<tbody>
-<sc-for list="{{prods}}" as="g" hint-placeholder-count="5">
-<tr style="{{g.rowStyle}}">
-<td><div style="display: flex; gap: 10px; align-items: center"><div style="width: 40px; height: 40px; flex: none; border-radius: 6px; background: {{g.thumb}}; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{g.init}}</div><div><button onClick="{{g.pick}}" style="border: none; background: none; padding: 0; text-align: left; font-size: 13px; font-weight: 500; color: #15803D"><span style="display: inline-block; width: 14px; color: #6B7280">{{g.arrow}}</span>{{g.title}}</button><div style="font-size: 11px; color: #6B7280; margin-top: 3px">Item {{g.item}}</div></div></div></td>
-<td style="text-align: right">{{g.qty}}</td>
-<td style="text-align: right">{{g.settle}}</td>
-<td style="text-align: right">{{g.cost}}</td>
-<td style="text-align: right">{{g.ship}}</td>
-<td style="text-align: right">{{g.duty}}</td>
-<td style="text-align: right; font-weight: 700; {{g.profitStyle}}">{{g.profit}}</td>
-<td style="text-align: right">{{g.margin}}</td>
-</tr>
-<sc-if value="{{g.open}}" hint-placeholder-val="{{ false }}">
-<sc-for list="{{g.orders}}" as="po" hint-placeholder-count="2">
-<tr style="background: #FAFAFA"><td style="padding-left: 62px"><button onClick="{{po.go}}" style="border: none; background: none; padding: 0; font-size: 12px; color: #15803D; text-decoration: underline">{{po.no}}</button><span style="font-size: 12px; color: #6B7280"> · {{po.date}} · {{po.opt}}</span></td><td style="text-align: right; font-size: 12px">{{po.qty}}</td><td style="text-align: right; font-size: 12px">{{po.settle}}</td><td style="text-align: right; font-size: 12px">{{po.cost}}</td><td style="text-align: right; font-size: 12px">{{po.ship}}</td><td style="text-align: right; font-size: 12px">{{po.duty}}</td><td style="text-align: right; font-size: 12px; font-weight: 600; {{po.profitStyle}}">{{po.profit}}</td><td style="text-align: right; font-size: 12px">{{po.margin}}</td></tr>
-</sc-for>
-</sc-if>
-</sc-for>
-<sc-if value="{{noProds}}" hint-placeholder-val="{{ false }}"><tr><td colspan="8" style="text-align: center; color: #6B7280; padding: 40px">검색 결과가 없습니다.</td></tr></sc-if>
-</tbody>
-</table>
-</div>
-<div style="font-size: 12px; color: #6B7280">순수익이 낮은 순서입니다. 여러 상품이 묶인 주문은 원가 비율로 나눠 계산합니다.</div>
 </sc-if>
 
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111827; color: #FFFFFF; font-size: 13px; padding: 10px 18px; border-radius: 8px; z-index: 60">{{toast}}</div></sc-if>
@@ -196,13 +162,14 @@ class Component extends DCLogic {
         duty: a[8] === 1 ? a[7] : null, cost: a[9], baseCost: base };
     });
     this.K = K; this.LS = LS;
-    this.state = { orders: O, tab: 'wait', range: '90', query: '', drafts: {}, rate: 1450, prodOpen: null };
+    this.state = { orders: O, tab: 'wait', range: 'm3', query: '', drafts: {}, rate: 1450, prodOpen: null };
   }
   num(v) { return String(v).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, ''); }
   won(n) { var r = Math.round(n); return (r < 0 ? '-' : '') + Math.abs(r).toLocaleString('ko-KR') + '원'; }
-  rangeOf(r) {
+  rangeOf(s) {
     var T = '2026-12-14';
-    return ({ today: [T, T], yday: ['2026-12-13', '2026-12-13'], tw: ['2026-12-14', T], lw: ['2026-12-07', '2026-12-13'], tm: ['2026-12-01', T], lm: ['2026-11-01', '2026-11-30'], ty: ['2026-01-01', T], ly: ['2025-01-01', '2025-12-31'] })[r] || ['2026-09-15', T];
+    if (s.range === 'custom') return s.cApplied || ['2026-12-01', T];
+    return ({ tm: ['2026-12-01', T], lm: ['2026-11-01', '2026-11-30'], m3: ['2026-10-01', T], m6: ['2026-07-01', T], m12: ['2026-01-01', T] })[s.range] || ['2026-12-01', T];
   }
   toast(msg) { var self = this; this.setState({ toast: msg }); clearTimeout(this._tt); this._tt = setTimeout(function () { self.setState({ toast: null }); }, 2200); }
   renderVals() {
@@ -219,25 +186,25 @@ class Component extends DCLogic {
       var why = []; if (!shipIn) why.push('배송비 입력 전'); if (!dutyIn && duty > 0) why.push('관세 예상');
       return { settle: settle, cost: cost, ship: ship, duty: duty, profit: profit, shipIn: shipIn, dutyIn: dutyIn, est: why.length > 0, why: '예상 포함' };
     };
-    var rg = this.rangeOf(s.range);
-    var period = s.orders.filter(function (o) { return o.date >= rg[0] && o.date <= rg[1]; });
+    var rg = this.rangeOf(s);
+    var period = s.orders.filter(function (o) { return o.labeled && o.date >= rg[0] && o.date <= rg[1]; });
     var sumS = 0, sumC = 0, sumP = 0, sumFix = 0, sumEst = 0;
     period.forEach(function (o) { var c = calc(o); sumS += c.settle; sumC += c.cost + c.ship + c.duty; sumP += c.profit; if (c.est) sumEst += c.profit; else sumFix += c.profit; });
     var tipOf = function (id) { return { tipOpen: s.tip === id, toggle: function () { self.setState({ tip: s.tip === id ? null : id }); } }; };
     var flow = [
-      Object.assign({ label: 'eBay 주문 수익', value: this.won(sumS), sub: '주문 ' + period.length + '건', hasMinus: false, minus: '', valStyle: '', tip: 'eBay 수수료와 세금을 빼고 eBay에서 받는 금액입니다.' }, tipOf('f1')),
+      Object.assign({ label: 'eBay 주문 수익', value: this.won(sumS), sub: '발송 주문 ' + period.length + '건', hasMinus: false, minus: '', valStyle: '', tip: 'eBay 수수료와 세금을 빼고 eBay에서 받는 금액입니다.' }, tipOf('f1')),
       Object.assign({ label: '들어간 비용', value: this.won(sumC), sub: '원가 + 실제 배송비 + 관세', hasMinus: true, minus: '비용 빼기', valStyle: '', tip: '직접 넣은 원가, 실제로 낸 배송비, 관세를 더한 금액입니다. 배송비를 아직 안 넣은 주문은 셀보 예상 배송비로 계산합니다.' }, tipOf('f2')),
       Object.assign({ label: '순수익', value: this.won(sumP), sub: '확정 ' + this.won(sumFix) + ' · 예상 ' + this.won(sumEst), hasMinus: true, minus: '남은 금액', valStyle: sumP < 0 ? 'color: #B91C1C' : 'color: #15803D', tip: 'eBay 주문 수익에서 들어간 비용을 뺀 금액입니다. 배송비를 넣지 않은 주문은 예상으로 따로 보여줍니다.' }, tipOf('f3'))];
     var q = (s.query || '').trim().toLowerCase();
     var match = function (hay) { return !q || q.split(/\s+/).every(function (w) { return hay.toLowerCase().indexOf(w) >= 0; }); };
-    var waitN = period.filter(function (o) { return !o.labeled; }).length;
-    var tabs = [['wait', '발송 대기 (' + waitN + ')'], ['sent', '결제 및 발송됨 (' + (period.length - waitN) + ')'], ['prod', '리스팅별 순수익']].map(function (t) {
+    var waitN = s.orders.filter(function (o) { return !o.labeled; }).length, sentN = s.orders.length - waitN;
+    var tabs = [['wait', '발송 대기 (' + waitN + ')'], ['sent', '결제 및 발송됨 (' + sentN + ')']].map(function (t) {
       var on = s.tab === t[0];
       return { label: t[1], style: on ? 'font-weight: 700; color: #15803D; border-bottom: 2px solid #15803D' : 'color: #4B5563; border-bottom: 2px solid transparent', go: function () { self.setState({ tab: t[0], query: '', tip: null }); } };
     });
     var rows = [];
-    if (s.tab !== 'prod') {
-      period.filter(function (o) { return s.tab === 'wait' ? !o.labeled : o.labeled; })
+    if (true) {
+      (s.tab === 'wait' ? s.orders.filter(function (o) { return !o.labeled; }) : period)
         .filter(function (o) { return match(o.no + ' ' + (CN[o.cc] || '') + ' ' + o.items.map(function (x) { return K[x.k].title + ' ' + K[x.k].opt + ' ' + K[x.k].item; }).join(' ')); })
         .sort(function (a, b) { return a.date < b.date ? 1 : -1; })
         .forEach(function (o0) {
@@ -265,36 +232,15 @@ class Component extends DCLogic {
           });
         });
     }
-    var prods = [];
-    if (s.tab === 'prod') {
-      var G = {};
-      period.forEach(function (o) {
-        var c = calc(o), tot = o.items.reduce(function (t, x) { return t + K[x.k].cost * x.qty; }, 0) || 1;
-        o.items.forEach(function (x) {
-          var p = K[x.k], share = K[x.k].cost * x.qty / tot;
-          var g = G[p.ls] || (G[p.ls] = { ls: p.ls, qty: 0, settle: 0, cost: 0, ship: 0, duty: 0, profit: 0, orders: [] });
-          var part = { no: o.no, date: o.date.slice(5).replace('-', '/'), opt: (p.opt ? p.opt + ' · ' : '') + x.qty + '개', qty: x.qty, settle: c.settle * share, cost: c.cost * share, ship: c.ship * share, duty: c.duty * share, profit: c.profit * share };
-          g.qty += x.qty; g.settle += part.settle; g.cost += part.cost; g.ship += part.ship; g.duty += part.duty; g.profit += part.profit; g.orders.push(part);
-        });
-      });
-      this.LS.forEach(function (l) {
-        var g = G[l.id]; if (!g) return;
-        if (!match(l.title + ' ' + l.item + ' ' + l.opts.map(function (o) { return o[1]; }).join(' '))) return;
-        var open = s.prodOpen === l.id;
-        prods.push({ sortKey: g.profit, title: l.title, item: l.item, thumb: l.thumb, init: l.init, qty: g.qty + '개', settle: self.won(g.settle), cost: self.won(g.cost), ship: self.won(g.ship), duty: self.won(g.duty),
-          profit: self.won(g.profit), profitStyle: g.profit < 0 ? 'color: #B91C1C' : '', margin: (g.profit / g.settle * 100).toFixed(1) + '%', open: open, arrow: open ? '▾' : '▸', rowStyle: open ? 'background: #FAFAFA' : '',
-          pick: function () { self.setState({ prodOpen: open ? null : l.id }); },
-          orders: g.orders.map(function (pt) { return { no: pt.no, date: pt.date, opt: pt.opt, qty: pt.qty + '개', settle: self.won(pt.settle), cost: self.won(pt.cost), ship: self.won(pt.ship), duty: self.won(pt.duty), profit: self.won(pt.profit), profitStyle: pt.profit < 0 ? 'color: #B91C1C' : '', margin: pt.settle ? (pt.profit / pt.settle * 100).toFixed(1) + '%' : '-',
-            go: function () { var o = s.orders.filter(function (x) { return x.no === pt.no; })[0]; self.setState({ tab: o && o.labeled ? 'sent' : 'wait', query: pt.no }); } }; }) });
-      });
-      prods.sort(function (a, b) { return a.sortKey - b.sortKey; });
-    }
     return {
-      accent: accent, tabs: tabs, flow: flow, rows: rows, noRows: s.tab !== 'prod' && rows.length === 0, prods: prods, noProds: s.tab === 'prod' && prods.length === 0,
-      isOrders: s.tab !== 'prod', isProd: s.tab === 'prod',
-      rangeVal: s.range, onRange: function (e) { self.setState({ range: e.target.value }); },
+      accent: accent, tabs: tabs, flow: flow, rows: rows, noRows: rows.length === 0, isOrders: true, isSent: s.tab === 'sent',
+      periodLabel: rg[0].replace(/-/g, '.') + ' ~ ' + rg[1].replace(/-/g, '.') + ' 발송 주문 기준',
+      showCustom: s.range === 'custom', cFrom: s.cFrom || rg[0], cTo: s.cTo || rg[1],
+      onCFrom: function (e) { self.setState({ cFrom: e.target.value }); }, onCTo: function (e) { self.setState({ cTo: e.target.value }); },
+      applyCustom: function () { var a = s.cFrom || rg[0], b = s.cTo || rg[1]; if (a > b) { var t = a; a = b; b = t; } self.setState({ cApplied: [a, b], cFrom: a, cTo: b }); },
+      rangeVal: s.range, onRange: function (e) { var v = e.target.value; self.setState(v === 'custom' ? { range: v, cApplied: s.cApplied || rg, cFrom: rg[0], cTo: rg[1] } : { range: v }); },
       query: s.query || '', hasQuery: !!q, onQuery: function (e) { self.setState({ query: e.target.value }); }, clearQuery: function () { self.setState({ query: '' }); },
-      searchLabel: s.tab === 'prod' ? '리스팅 검색' : '주문 검색', searchPh: s.tab === 'prod' ? '상품명, 옵션, 아이템 번호' : '주문번호, 상품명, 아이템 번호',
+      searchLabel: '주문 검색', searchPh: '주문번호, 상품명, 아이템 번호',
       rateView: !s.rateEditing, rateEditing: !!s.rateEditing, rateLabel: R.toLocaleString('ko-KR') + '원', rateDraft: s.rateDraft || '',
       rateEdit: function () { self.setState({ rateEditing: true, rateDraft: String(R) }); }, onRateDraft: function (e) { self.setState({ rateDraft: self.num(e.target.value) }); },
       rateSave: function () { var v = Number(s.rateDraft) || R; self.setState({ rate: v, rateEditing: false }); }, rateCancel: function () { self.setState({ rateEditing: false }); },
