@@ -257,7 +257,7 @@ const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
 const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
 function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
-const KEY = 'selvo-community-proto-v1-r4';
+const KEY = 'selvo-community-proto-v1-r5';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -266,7 +266,7 @@ const H = 3600e3, D = 24 * H;
 function seed() {
   const t = now();
   return {
-    me: { nick: 'seller0315', agreed: false, verified: true, joined: '셀보 8개월', restrictedUntil: null, medal: false, showMedal: false },
+    me: { nick: 'seller0315', agreed: true, verified: true, joined: '셀보 8개월', restrictedUntil: null, medal: false, showMedal: false },
     users: {
       ops: { nick: '셀보 운영팀', joined: '', staff: true },
       u1: { nick: '새벽발송', joined: '셀보 6개월' },
@@ -429,7 +429,7 @@ function viewList() {
   const myHot = S.posts.filter(p => p.author === ME && !p.deleted && hotPost(p)).length + S.comments.filter(c => c.author === ME && !c.deleted && hot(c.likes.length)).length;
   return `<div class="page">
     <div class="title-row"><div><h1>커뮤니티 <span class="chip">${esc(S.me.nick)}</span></h1><p>셀러끼리 묻고 답하는 곳입니다. 커뮤니티에서는 닉네임만 보입니다.</p></div>
-      <div class="acts2"><button class="btn lg" onclick="showRules()">이용 규칙</button><button class="btn main lg" onclick="goWrite()">✏️ 글쓰기</button></div></div>
+      <div class="acts2"><button class="btn main lg" onclick="goWrite()">✏️ 글쓰기</button></div></div>
     <div class="tabs">
       ${['전체'].concat(TAGS).map(t => `<button class="tab ${LV.tag === t ? 'on' : ''}" onclick="setTag('${t}')">${t}</button>`).join('')}
       <span style="width:1px; height:18px; background:#d1d5db; margin:0 6px"></span>
