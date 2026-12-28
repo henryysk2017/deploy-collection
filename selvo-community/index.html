@@ -102,8 +102,16 @@ a { color: inherit; text-decoration: none; cursor: pointer; }
 .acts .r { margin-left: auto; display: flex; gap: 8px; position: relative; }
 .pop { position: absolute; right: 0; top: 36px; width: 190px; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.08); padding: 6px 0; z-index: 10; }
 .pop .h { color: #9ca3af; font-size: 12px; padding: 6px 14px 4px; }
-.pop button { display: block; width: 100%; text-align: left; padding: 8px 14px; font-size: 13px; }
+.pop button { display: block; width: 100%; text-align: left; padding: 9px 14px; font-size: 14px; color: #111827; }
 .pop button:hover { background: #f3f4f6; }
+.pop button.dis { color: #9ca3af; cursor: default; background: none; }
+.pop button.danger-t { color: #dc2626; }
+.c .cm { margin-left: auto; position: relative; }
+.c .more { color: #9ca3af; font-size: 16px; padding: 0 6px; line-height: 1; border-radius: 6px; }
+.c .more:hover { background: #f3f4f6; color: #4b5563; }
+.c .cm .pop { top: 26px; }
+.modal-bg { position: fixed; inset: 0; background: rgba(17,24,39,.4); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.rr { display: flex; gap: 8px; align-items: center; padding: 7px 2px; font-size: 14px; cursor: pointer; }
 
 .cmts { margin-top: 18px; padding: 20px 30px 24px; }
 .cmts.nocmt { color: #6b7280; font-size: 13.5px; }
@@ -257,7 +265,7 @@ const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
 const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
 function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
-const KEY = 'selvo-community-proto-v1-r6';
+const KEY = 'selvo-community-proto-v1-r7';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -472,7 +480,7 @@ function viewPost(id) {
           <button class="btn sm" onclick="copyLink()">링크 복사</button>
           ${isMine ? `<button class="btn sm danger" onclick="delPost(${id})">삭제</button>`
                    : `<button class="btn sm" onclick="toggleMenu('post')">⋯</button>`}
-          ${openMenu === 'post' ? reportPop(`reportPost(${id}, this.dataset.r)`, myPostReported) : ''}
+          ${openMenu === 'post' ? menuPop('post', id, myPostReported, false) : ''}
         </div>
       </div>
     </div>
@@ -483,9 +491,26 @@ function viewPost(id) {
     </div>`}
   </div></div>`;
 }
-function reportPop(handler, already) {
-  if (already) return `<div class="pop"><div class="h">이미 신고한 글입니다</div></div>`;
-  return `<div class="pop"><div class="h">신고하기</div>${['욕설·비방', '홍보·광고', '도배·같은 글 반복', '개인정보 노출', '결제·계정 문의', '기타'].map(r => `<button data-r="${r}" onclick="${handler}">${r}</button>`).join('')}</div>`;
+const REASONS = ['욕설·비방', '홍보·광고', '도배·같은 글 반복', '개인정보 노출', '결제·계정 문의', '기타'];
+function menuPop(kind, id, already, mine) {
+  if (mine) return `<div class="pop"><button class="danger-t" onclick="openMenu=null; delC(${id})">삭제</button></div>`;
+  if (already) return `<div class="pop"><button disabled class="dis">신고 완료</button></div>`;
+  return `<div class="pop"><button onclick="openReport('${kind}', ${id})">🚩 신고하기</button></div>`;
+}
+function openReport(kind, id) {
+  openMenu = null; keepScroll(render);
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-bg';
+  wrap.innerHTML = `<div class="card rep" style="width:380px;padding:24px">
+    <div style="font-size:17px;font-weight:800;margin-bottom:4px">신고하기</div>
+    <div class="small" style="margin-bottom:14px">신고 사유를 골라 주세요. 운영팀이 확인합니다.</div>
+    ${REASONS.map(r => `<label class="rr"><input type="radio" name="rr" value="${r}"> ${r}</label>`).join('')}
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn" id="rx">취소</button><button class="btn main" id="rs" disabled>신고</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelectorAll('input[name=rr]').forEach(i => i.onchange = () => { wrap.querySelector('#rs').disabled = false; });
+  wrap.querySelector('#rx').onclick = () => wrap.remove();
+  wrap.onclick = e => { if (e.target === wrap) wrap.remove(); };
+  wrap.querySelector('#rs').onclick = () => { const r = wrap.querySelector('input[name=rr]:checked').value; wrap.remove(); kind === 'post' ? reportPost(id, r) : reportC(id, r); };
 }
 function commentInput(key, parentId) {
   if (restricted()) return key === 'root' ? restrictBox() : '';
@@ -498,12 +523,8 @@ function commentBlock(c, p) {
   const mine = c.author === ME;
   const replies = S.comments.filter(r => r.parent === c.id && !r.deleted).sort((a, b) => a.at - b.at);
   const body = hidden ? `<div class="hidden">신고가 접수되어 운영팀이 확인 중인 댓글입니다.</div>` : `
-    <div class="h"><b>${esc(nick(c.author))}</b>${staffBadge(c.author)}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span></div>
-    ${editC === c.id ? editBox(c) : `<div class="t">${esc(c.body)}</div>`}
-    <div class="f">
-      ${mine ? `<button onclick="delC(${c.id})">삭제</button>` : `<button onclick="toggleMenu(${c.id})">신고</button>`}
-      ${openMenu === c.id ? reportPop(`reportC(${c.id}, this.dataset.r)`, c.reports.includes(ME)) : ''}
-    </div>`;
+    <div class="h"><b>${esc(nick(c.author))}</b>${staffBadge(c.author)}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span><span class="cm"><button class="more" onclick="toggleMenu(${c.id})">⋯</button>${openMenu === c.id ? menuPop('c', c.id, c.reports.includes(ME), mine) : ''}</span></div>
+    ${editC === c.id ? editBox(c) : `<div class="t">${esc(c.body)}</div>`}`;
   return `<div class="c">${body}</div>`;
 }
 function replyBlock(r, p) {
@@ -515,7 +536,7 @@ function replyBlock(r, p) {
     ${editC === r.id ? editBox(r) : `<div class="t">${esc(r.body)}</div>`}
     <div class="f"><button class="${r.likes.includes(ME) ? 'on' : ''}" onclick="likeC(${r.id})">👍 ${r.likes.length}</button>
       ${mine ? `<button onclick="startEditC(${r.id})">수정</button><button onclick="delC(${r.id})">삭제</button>` : `<button onclick="toggleMenu(${r.id})">신고</button>`}
-      ${openMenu === r.id ? reportPop(`reportC(${r.id}, this.dataset.r)`, r.reports.includes(ME)) : ''}
+      ${openMenu === r.id ? menuPop("c", r.id, r.reports.includes(ME), r.author === ME) : ''}
     </div></div>`;
 }
 function editBox(c) {
