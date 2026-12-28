@@ -139,15 +139,18 @@ selvo
 <span style="text-align: right"><b style="color: #15803D; font-size: 14px">{{r.rev}}</b><span style="display: block; font-size: 11px; color: #6B7280">{{r.revKrw}}</span></span>
 </div>
 <div style="background: {{r.payBg}}; border: 1px solid #D1FAE5; border-radius: 8px; margin-top: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px"><div style="font-size: 11px; font-weight: 700; color: #15803D">내 비용</div>
-<div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 12px; color: #374151; width: 62px; flex: none">원가</span><input type="text" inputmode="numeric" aria-label="원가" value="{{r.costVal}}" onChange="{{r.onCost}}" style="width: 78px; border: 1px solid #D1D5DB; border-radius: 6px; padding: 4px 6px; font-size: 12px; text-align: right; background: #FFFFFF"><span style="font-size: 11px; color: #6B7280">{{r.costTag}}</span></div>
-<div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 12px; color: #374151; width: 62px; flex: none">실제 배송비</span><input type="text" inputmode="numeric" aria-label="실제 배송비" placeholder="{{r.shipPh}}" value="{{r.shipVal}}" onChange="{{r.onShip}}" style="width: 78px; border: 1px solid #D1D5DB; border-radius: 6px; padding: 4px 6px; font-size: 12px; text-align: right; background: #FFFFFF"><span style="font-size: 11px; {{r.shipTagStyle}}">{{r.shipTag}}</span></div>
-<div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 12px; color: #374151; width: 62px; flex: none">관세</span><input type="text" inputmode="numeric" aria-label="관세" value="{{r.dutyVal}}" onChange="{{r.onDuty}}" style="width: 78px; border: 1px solid #D1D5DB; border-radius: 6px; padding: 4px 6px; font-size: 12px; text-align: right; background: #FFFFFF"><span style="font-size: 11px; color: #6B7280; white-space: nowrap">{{r.dutyTag}}</span><sc-if value="{{r.showZero}}" hint-placeholder-val="{{ false }}"><button onClick="{{r.dutyZero}}" style="border: 1px solid #D1D5DB; background: #FFFFFF; border-radius: 6px; padding: 1px 6px; font-size: 11px; white-space: nowrap">관세 0</button></sc-if></div>
+<sc-for list="{{r.fields}}" as="f" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 6px">
+<span style="width: 60px; flex: none; line-height: 1.2"><span style="display: block; font-size: 12px; color: #374151">{{f.label}}</span><span style="display: block; font-size: 10px; {{f.tagStyle}}">{{f.tag}}</span></span>
+<input type="text" inputmode="numeric" aria-label="{{f.label}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.onInput}}" style="width: 70px; flex: none; border: 1px solid {{f.border}}; border-radius: 6px; padding: 4px 6px; font-size: 12px; text-align: right; background: #FFFFFF">
+<button onClick="{{f.save}}" style="border: none; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 500; white-space: nowrap; flex: none; {{f.btnStyle}}">저장</button>
+<sc-if value="{{f.showZero}}" hint-placeholder-val="{{ false }}"><button onClick="{{f.zero}}" style="border: 1px solid #D1D5DB; background: #FFFFFF; border-radius: 6px; padding: 3px 6px; font-size: 11px; white-space: nowrap">관세 0</button></sc-if>
+</div></sc-for>
 </div>
 <div style="display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #E5E7EB; margin-top: 8px; padding-top: 8px">
 <span style="font-size: 12px; font-weight: 700">순수익<sc-if value="{{r.isEst}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 400; color: #92400E; margin-left: 4px">예상 포함</span></sc-if></span>
 <span style="text-align: right"><b style="font-size: 14px; {{r.profitStyle}}">{{r.profit}}</b><span style="display: block; font-size: 11px; color: #6B7280">마진 {{r.margin}}</span></span>
 </div>
-<sc-if value="{{r.dirty}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end"><button onClick="{{r.cancel}}" style="border: 1px solid #D1D5DB; background: #FFFFFF; border-radius: 6px; padding: 5px 12px; font-size: 12px">취소</button><button onClick="{{r.save}}" style="border: none; background: {{accent}}; color: #FFFFFF; border-radius: 6px; padding: 5px 14px; font-size: 12px; font-weight: 500">저장</button></div></sc-if>
+
 </td>
 <td style="color: #374151">{{r.weight}}</td>
 <td>
@@ -300,9 +303,23 @@ class Component extends DCLogic {
     inTab.filter(match).filter(function (o) { return s.svcF === '전체' || (o.labels[0] && o.labels[0].svc === s.svcF); })
       .sort(function (a, b) { return a.date < b.date ? 1 : -1; })
       .forEach(function (o0) {
-        var d = s.drafts[o0.id], o = d ? Object.assign({}, o0, d) : o0, c = calc(o), dirty = !!d;
-        var setD = function (patch) { var D = Object.assign({}, s.drafts); D[o0.id] = Object.assign({}, d || {}, patch); self.setState({ drafts: D }); };
+        var d = s.drafts[o0.id] || {}, saved = calc(o0), o = Object.assign({}, o0, d), c = calc(o);
         var numOrNull = function (v) { var n = self.num(v); return n === '' ? null : Number(n); };
+        var setD = function (k, v) { var D = Object.assign({}, s.drafts); D[o0.id] = Object.assign({}, d); D[o0.id][k] = v; self.setState({ drafts: D }); };
+        var saveF = function (k) { if (!(k in d)) return; var D = Object.assign({}, s.drafts), rest = Object.assign({}, d); delete rest[k]; D[o0.id] = rest; var patch = {}; patch[k] = d[k]; if (k === 'ship') patch.shipFromLabel = false; self.setState({ drafts: D, orders: s.orders.map(function (x) { return x.id === o0.id ? Object.assign({}, x, patch) : x; }) }); self.toast('저장했어요.'); };
+        var mkF = function (k, label, val, ph, tag, tagStyle, extra) {
+          var dirty = (k in d) && d[k] !== o0[k] && !(k === 'cost' && o0.cost == null && d[k] === o0.baseCost);
+          return Object.assign({ label: label, val: val, ph: ph, tag: dirty ? '저장 전' : tag, tagStyle: dirty ? 'color: #B45309; font-weight: 700' : tagStyle,
+            border: dirty ? '#F59E0B' : '#D1D5DB', btnStyle: dirty ? 'background: ' + accent + '; color: #FFFFFF' : 'background: #F3F4F6; color: #9CA3AF',
+            save: function () { saveF(k); }, showZero: false, zero: function () {},
+            onInput: function (e) { var v = numOrNull(e.target.value); setD(k, k === 'ship' ? v : (v == null ? 0 : v)); } }, extra || {});
+        };
+        var fields = [
+          mkF('cost', '원가', String(c.cost), '', o.cost != null && o.cost !== o.baseCost ? '직접 입력' : '셀보 원가', 'color: #6B7280'),
+          mkF('ship', '실제 배송비', c.shipIn ? String(c.ship) : '', '예상 ' + (o.shipEst || 0).toLocaleString('ko-KR'), c.shipIn ? (o.shipFromLabel && !('ship' in d) ? '송장 요금' : '입력함') : '입력 전', c.shipIn ? 'color: #6B7280' : 'color: #92400E'),
+          mkF('duty', '관세', String(c.duty), '', c.dutyIn ? '입력함' : (c.duty > 0 ? '예상 12.5%' : '없음'), 'color: #6B7280', { showZero: c.duty > 0, zero: function () { setD('duty', 0); } })
+        ];
+        var dirty = fields.some(function (f) { return f.tag === '저장 전'; });
         var lab = function (l) { return { svc: l.svc, track: l.track, date: l.date.replace(/-/g, '.'), badge: BADGE[l.svc] || 'background: #F3F4F6; color: #374151' }; };
         var open = !!s.oldOpen[o0.id];
         rows.push({
@@ -311,22 +328,14 @@ class Component extends DCLogic {
           paid: self.usd(o.item + o.sh + o.tax), pItem: '$' + o.item.toFixed(2), pShip: '$' + o.sh.toFixed(2), pTax: '$' + o.tax.toFixed(2),
           rev: self.usd(o.usd), revKrw: '≈ ' + self.won(c.settle),
           tipRev: function () { self.setState({ tip: s.tip === 'r' + o0.id ? null : 'r' + o0.id }); }, tipRevOpen: s.tip === 'r' + o0.id,
-          costVal: String(c.cost), costTag: o.cost != null && o.cost !== o.baseCost ? '직접 입력' : '셀보 원가',
-          shipVal: c.shipIn ? String(c.ship) : '', shipPh: '예상 ' + (o.shipEst || 0).toLocaleString('ko-KR'),
-          shipTag: c.shipIn ? (o.shipFromLabel && !dirty ? '송장 요금' : '입력함') : '입력 전', shipTagStyle: c.shipIn ? 'color: #6B7280' : 'color: #92400E',
-          dutyVal: String(c.duty), dutyTag: c.dutyIn ? '입력함' : (c.duty > 0 ? '예상' : '없음'), showZero: c.duty > 0,
+          fields: fields,
           profit: self.won(c.profit), profitStyle: c.profit < 0 ? 'color: #B91C1C' : 'color: #111827', margin: c.settle ? (c.profit / c.settle * 100).toFixed(1) + '%' : '-',
           isEst: c.est, dirty: dirty,
           payBg: dirty ? '#FFFBEB' : '#F7FEF9', rowStyle: '',
           hasLabel: o.labels.length > 0, noLabel: o.labels.length === 0, latest: o.labels[0] ? lab(o.labels[0]) : { svc: '', track: '', date: '', badge: '' },
           hasOld: o.labels.length > 1, oldCount: o.labels.length - 1, old: o.labels.slice(1).map(lab), oldOpen: open, oldArrow: open ? '▴' : '▾',
           toggleOld: function () { var M = Object.assign({}, s.oldOpen); M[o0.id] = !open; self.setState({ oldOpen: M }); },
-          onCost: function (e) { var v = numOrNull(e.target.value); setD({ cost: v == null ? 0 : v }); },
-          onShip: function (e) { setD({ ship: numOrNull(e.target.value) }); },
-          onDuty: function (e) { var v = numOrNull(e.target.value); setD({ duty: v == null ? 0 : v }); },
-          dutyZero: function () { setD({ duty: 0 }); },
-          save: function () { var D = Object.assign({}, s.drafts); delete D[o0.id]; self.setState({ drafts: D, orders: s.orders.map(function (x) { return x.id === o0.id ? Object.assign({}, x, d, d && 'ship' in d ? { shipFromLabel: false } : {}) : x; }) }); self.toast('저장했어요.'); },
-          cancel: function () { var D = Object.assign({}, s.drafts); delete D[o0.id]; self.setState({ drafts: D }); }
+          noop: null
         });
       });
     return {
