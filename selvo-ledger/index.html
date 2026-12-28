@@ -158,13 +158,18 @@ selvo
 <span style="display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 11px; font-weight: 700; {{r.latest.badge}}">{{r.latest.svc}}</span>
 <div style="font-size: 14px; font-weight: 500; margin-top: 6px; letter-spacing: 0.2px">{{r.latest.track}}</div>
 <div style="font-size: 12px; color: #6B7280; margin-top: 3px">{{r.latest.date}} 발행</div>
-<button style="border: none; background: none; padding: 0; margin-top: 4px; font-size: 12px; color: #15803D; font-weight: 500">재출력</button>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px">
+<button style="border: none; background: none; padding: 0; font-size: 12px; color: #15803D; font-weight: 500; white-space: nowrap">재출력</button>
+<sc-if value="{{r.latest.done}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #15803D; font-weight: 500; white-space: nowrap">✓ eBay 반영됨 · {{r.latest.carrier}}</span></sc-if>
+<sc-if value="{{r.latest.notDone}}" hint-placeholder-val="{{ true }}"><button onClick="{{r.latest.push}}" style="border: 1px solid {{accent}}; background: #FFFFFF; color: #15803D; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap">{{r.latest.pushLabel}}</button></sc-if>
+</div>
 </div>
 <sc-if value="{{r.hasOld}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{r.toggleOld}}" aria-expanded="{{r.oldOpen}}" style="margin-top: 6px; width: 100%; display: flex; justify-content: space-between; align-items: center; border: 1px solid #E5E7EB; background: #F9FAFB; border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #374151">이전 송장 {{r.oldCount}}건<span>{{r.oldArrow}}</span></button>
 <sc-if value="{{r.oldOpen}}" hint-placeholder-val="{{ false }}"><div style="border: 1px solid #E5E7EB; border-top: none; border-radius: 0 0 8px 8px; margin-top: -4px; padding: 4px 10px 2px">
 <sc-for list="{{r.old}}" as="lb" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 0; border-top: 1px solid #F3F4F6">
-<div style="min-width: 0"><div style="display: flex; align-items: center; gap: 6px; white-space: nowrap"><span style="border-radius: 5px; padding: 0 6px; font-size: 10px; font-weight: 700; white-space: nowrap; {{lb.badge}}">{{lb.svc}}</span><span style="font-size: 12px; font-weight: 500">{{lb.track}}</span></div><div style="font-size: 11px; color: #9CA3AF; margin-top: 2px">{{lb.date}} 발행 · <button style="border: none; background: none; padding: 0; font-size: 11px; color: #15803D; font-weight: 500">재출력</button></div></div>
+<div style="min-width: 0"><div style="display: flex; align-items: center; gap: 6px; white-space: nowrap"><span style="border-radius: 5px; padding: 0 6px; font-size: 10px; font-weight: 700; white-space: nowrap; {{lb.badge}}">{{lb.svc}}</span><span style="font-size: 12px; font-weight: 500">{{lb.track}}</span></div><div style="font-size: 11px; color: #9CA3AF; margin-top: 2px">{{lb.date}} 발행 · <button style="border: none; background: none; padding: 0; font-size: 11px; color: #15803D; font-weight: 500">재출력</button></div>
+<div style="margin-top: 3px"><sc-if value="{{lb.done}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #15803D; font-weight: 500">✓ eBay 반영됨 · {{lb.carrier}}</span></sc-if><sc-if value="{{lb.notDone}}" hint-placeholder-val="{{ true }}"><button onClick="{{lb.push}}" style="border: 1px solid {{accent}}; background: #FFFFFF; color: #15803D; border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 700">{{lb.pushLabel}}</button></sc-if></div></div>
 </div></sc-for>
 </div></sc-if>
 </sc-if>
@@ -240,7 +245,7 @@ class Component extends DCLogic {
       var labels = [];
       for (var k = 0; k < a[6]; k++) {
         var svc = k === 0 ? a[2] : (k % 2 ? 'EMS' : 'K-Packet');
-        labels.push({ svc: svc, track: trk(svc, i * 97 + k * 13), date: addD(a[0], 3 - k) + (k === 0 ? ' 16:54' : ' 1' + (k + 1) + ':0' + k) });
+        labels.push({ id: 'L' + i + '_' + k, ebay: (k === 0 && (i < 5)) || (i === 10 && k === 2), svc: svc, track: trk(svc, i * 97 + k * 13), date: addD(a[0], 3 - k) + (k === 0 ? ' 16:54' : ' 1' + (k + 1) + ':0' + k) });
       }
       var base = a[3].reduce(function (t, x) { return t + K[x.k].cost * x.qty; }, 0);
       return { id: 'o' + i, no: (18 + i % 4) + '-155' + (40 + i) + '-' + (37210 + i * 389), date: a[0], cc: a[1], svc: a[2], items: a[3],
@@ -319,7 +324,11 @@ class Component extends DCLogic {
           mkF('duty', '관세', String(c.duty), '', c.dutyIn ? '입력함' : (c.duty > 0 ? '예상 12.5%' : '없음'), 'color: #6B7280', { showZero: c.duty > 0, zero: function () { setD('duty', 0); } })
         ];
         var dirty = fields.some(function (f) { return f.tag === '저장 전'; });
-        var lab = function (l) { return { svc: l.svc, track: l.track, date: l.date.replace(/-/g, '.'), badge: BADGE[l.svc] || 'background: #F3F4F6; color: #374151' }; };
+        var anyDone = o0.labels.some(function (l) { return l.ebay; });
+        var CARRIER = function (svc) { return /^eGS/.test(svc) ? '링커스' : /FedEx/.test(svc) ? 'FedEx' : /DHL/.test(svc) ? 'DHL' : /^Express/.test(svc) ? 'Express' : '우체국'; };
+        var lab = function (l) { return { svc: l.svc, track: l.track, date: l.date.replace(/-/g, '.'), badge: BADGE[l.svc] || 'background: #F3F4F6; color: #374151',
+          done: !!l.ebay, notDone: !l.ebay, carrier: CARRIER(l.svc), pushLabel: anyDone ? '+ eBay 추가 반영' : 'eBay 반영',
+          push: function () { self.setState({ orders: s.orders.map(function (x) { return x.id !== o0.id ? x : Object.assign({}, x, { labels: x.labels.map(function (y) { return y.id === l.id ? Object.assign({}, y, { ebay: true }) : y; }) }); }) }); self.toast(anyDone ? 'eBay에 송장 번호를 추가했어요 (Add tracking · ' + CARRIER(l.svc) + ')' : 'eBay에 송장을 반영했어요 (' + CARRIER(l.svc) + ')'); } }; };
         var open = !!s.oldOpen[o0.id];
         rows.push({
           dateLabel: o.date.replace(/-/g, '.'), no: o.no, buyer: o.buyer, addr: o.addr, buyerSvc: o.buyerSvc, weight: o.weight,
@@ -332,7 +341,7 @@ class Component extends DCLogic {
           profit: self.won(c.profit), profitStyle: c.profit < 0 ? 'color: #B91C1C' : 'color: #111827', margin: c.settle ? (c.profit / c.settle * 100).toFixed(1) + '%' : '-',
           isEst: c.est, dirty: dirty,
           payBg: dirty ? '#FFFBEB' : '#F7FEF9', rowStyle: '',
-          hasLabel: o.labels.length > 0, noLabel: o.labels.length === 0, latest: o.labels[0] ? lab(o.labels[0]) : { svc: '', track: '', date: '', badge: '' },
+          hasLabel: o.labels.length > 0, noLabel: o.labels.length === 0, latest: o.labels[0] ? lab(o.labels[0]) : { svc: '', track: '', date: '', badge: '', done: false, notDone: false },
           hasOld: o.labels.length > 1, oldCount: o.labels.length - 1, old: o.labels.slice(1).map(lab), oldOpen: open, oldArrow: open ? '▴' : '▾',
           toggleOld: function () { var M = Object.assign({}, s.oldOpen); M[o0.id] = !open; self.setState({ oldOpen: M }); },
           noop: null
