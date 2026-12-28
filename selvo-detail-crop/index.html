@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>상세 이미지 잘라서 상품 사진 만들기</title>
+<meta name="claude:search" content="셀보 상품 편집 화면의 사진 섹션 시안입니다. 쇼핑몰의 긴 상세 이미지를 통째로 가져와 AI가 구간을 나눠 주면, 원하는 구간을 골라 상품 사진으로 추가합니다. 구간 경계를 끌어 조정하거나 직접 드래그해 새 구간을 만들 수 있고, 내 이미지를 올려 테스트할 수도 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0f1412);--card:light-dark(#fff,#18201c);--ink:light-dark(#16211b,#e8efe9);--sub:light-dark(#5d6b63,#9aaba1);--line:light-dark(#e3e8e5,#2a352f);--g:#1f9d55;--gd:light-dark(#157a41,#5fd394);--gs:light-dark(#e8f6ee,#163626);--warn:light-dark(#b45309,#f5b04a);--ws:light-dark(#fff4e5,#3a2a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;min-height:40px}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+.top b{font-size:16px}.top span{color:var(--sub);font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
+.note{font-size:13px;color:var(--sub);margin:0 0 14px}
+</style>
+<div class="top"><b>셀보 AI 플레이그라운드 · 상품 편집</b><span>시안 · 상세 이미지에서 상품 사진 만들기</span></div>
+
+<div class="wrap">
+<p class="note">시안입니다. 예시 상세 이미지는 직접 그린 가상의 상품이고, 실제 상품 이미지는 아래 "내 이미지로 테스트"로 올려볼 수 있습니다.</p>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h2{margin:0;font-size:20px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.done{background:var(--gs);color:var(--gd);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.gal{display:flex;gap:12px;flex-wrap:wrap}
+.th{position:relative;width:112px;height:112px;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:#fff}
+.th img{width:100%;height:100%;object-fit:contain}
+.th .tag{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--g);color:#fff}
+.th .tag.d{background:#334155}
+.th .x{position:absolute;right:5px;top:5px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;background:#111c;color:#fff;border:0;font-size:13px}
+.add{width:112px;height:112px;border:2px dashed #7fcf9f;border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--sub);font-size:12px;background:var(--card)}
+.add b{display:block;color:var(--ink);font-size:13px}
+.src{margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:var(--gs)}
+.src p{margin:0;flex:1 1 260px;font-size:14px}
+.src p b{color:var(--gd)}
+.hint{font-size:12px;color:var(--sub);margin:10px 0 0}
+</style>
+<section class="card">
+  <div class="hrow"><h2>1. 사진</h2><span class="done" id="cnt">사진 3장</span></div>
+  <div class="gal" id="gal"></div>
+  <div class="src">
+    <p><b>상세 이미지 1장을 찾았어요.</b> 긴 상세 이미지를 통째로 가져와서, 필요한 부분만 골라 상품 사진으로 쓸 수 있어요.</p>
+    <button class="pri" id="openBtn">✦ 상세 이미지에서 고르기</button>
+    <label class="add" style="width:auto;height:auto;padding:9px 14px;border-style:solid;border-width:1px;cursor:pointer">내 이미지로 테스트<input type="file" id="up" accept="image/*" hidden></label>
+  </div>
+  <p class="hint">업로드: JPG, PNG, WebP · eBay 사진은 최대 24장</p>
+</section>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:#0009;display:none;z-index:10;padding:16px;overflow:auto}
+.ov.on{display:block}
+.mo{max-width:1080px;margin:0 auto;background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mh h3{margin:0;font-size:18px}.mh p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.tools input{width:18px;height:18px;accent-color:var(--g)}
+.mb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0;flex:1;min-height:0}
+@media(max-width:760px){.mb{grid-template-columns:1fr}.view{max-height:50vh}}
+.view{overflow:auto;background:light-dark(#eef1ef,#0b100d);padding:16px;position:relative}
+.stage{position:relative;width:100%;max-width:380px;margin:0 auto;user-select:none;touch-action:none;cursor:crosshair}
+.stage img{width:100%;display:block;border-radius:6px;box-shadow:0 1px 6px #0002}
+.seg{position:absolute;left:0;right:0;border:2px solid #fff0;background:#1f9d5500;cursor:pointer}
+.seg.on{border-color:var(--g);background:#1f9d5524}
+.seg.off{border-color:#94a3b8aa;border-style:dashed}
+.seg i{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;background:#334155;color:#fff;padding:1px 7px;border-radius:6px}
+.seg.on i{background:var(--g)}
+.hd{position:absolute;left:30%;right:30%;height:12px;cursor:ns-resize}
+.hd::after{content:"";position:absolute;left:0;right:0;top:4px;height:4px;border-radius:4px;background:var(--g)}
+.hd.t{top:-7px}.hd.b{bottom:-7px}
+.seg:not(.on) .hd{display:none}
+.draw{position:absolute;left:0;right:0;border:2px dashed var(--warn);background:#f5b04a22;pointer-events:none}
+.list{overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.item{cursor:pointer;display:grid;grid-template-columns:28px 88px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.item.on{border-color:var(--g);background:var(--gs)}
+.item:hover{border-color:#7fcf9f}
+.item input{width:20px;height:20px;accent-color:var(--g)}
+.item canvas{width:88px;height:88px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}
+.item b{font-size:14px}.item small{display:block;color:var(--sub);font-size:12px}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:4px}
+.pill.ph{background:var(--gs);color:var(--gd)}.pill.tx{background:var(--ws);color:var(--warn)}
+.item .del{min-height:32px;padding:4px 10px;font-size:12px}
+.mf{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.mf p{margin:0;font-size:13px;color:var(--sub)}
+.mf .r{display:flex;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16211b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:20}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt">
+ <div class="mo">
+  <div class="mh">
+   <div><h3 id="mt">상세 이미지에서 상품 사진 고르기</h3><p>AI가 나눈 구간 중 쓸 부분을 고르세요. 이미지 위를 드래그하면 직접 자를 수 있어요.</p></div>
+  </div>
+  <div class="mb">
+   <div class="view"><div class="stage" id="stage"><img id="big" alt="상세 이미지 원본"></div></div>
+   <div class="list" id="list"></div>
+  </div>
+  <div class="mf">
+   <p id="sum">선택 0장</p>
+   <div class="r"><button id="cancel">취소</button><button class="pri" id="apply">상품 사진에 추가</button></div>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let src=null, W=0, H=0, segs=[], gallery=[], seq=0;
+
+/* ---------- demo long detail image (fictional product) ---------- */
+function demo(){
+  const w=900, c=document.createElement('canvas'); c.width=w; c.height=5600;
+  const x=c.getContext('2d'); let y=0;
+  const tube=(cx,cy,s,col)=>{x.save();x.translate(cx,cy);x.scale(s,s);
+    x.fillStyle=col;x.beginPath();x.roundRect(-55,-170,110,300,22);x.fill();
+    x.fillStyle='#ffffffcc';x.fillRect(-40,-90,80,6);x.fillRect(-40,-70,60,4);
+    x.fillStyle='#2f6b4f';x.beginPath();x.roundRect(-38,130,76,52,8);x.fill();
+    x.fillStyle='#fff';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText('SOOTHE',0,-110);x.restore();};
+  const txt=(t,yy,size,col,wgt='500')=>{x.fillStyle=col;x.font=`${wgt} ${size}px "Noto Sans KR",sans-serif`;x.textAlign='center';x.fillText(t,w/2,yy);};
+  // 1 hero
+  x.fillStyle='#ffffff';x.fillRect(0,y,w,900);
+  x.fillStyle='#e9f5df';x.beginPath();x.arc(w/2,y+460,300,0,7);x.fill();
+  tube(w/2-150,y+470,1.15,'#a9cf4e');tube(w/2,y+440,1.3,'#b7da5c');tube(w/2+150,y+470,1.15,'#a9cf4e');
+  y+=900;
+  // gap + 2 text
+  x.fillStyle='#fff';x.fillRect(0,y,w,700);
+  txt('한여름에도 산뜻한',y+230,44,'#1d2b21','700');txt('수분 진정 선크림',y+300,44,'#1d2b21','700');
+  txt('Light, calming daily sunscreen that keeps skin',y+400,24,'#6b7a70');
+  txt('moist without a sticky finish.',y+440,24,'#6b7a70');
+  y+=700;
+  // 3 mint band close-up
+  x.fillStyle='#dff1ea';x.fillRect(0,y,w,1000);
+  x.fillStyle='#ffffff';x.beginPath();x.ellipse(w/2,y+560,330,160,0,0,7);x.fill();
+  x.fillStyle='#c8e6a0';x.beginPath();x.ellipse(w/2-40,y+540,210,90,-.2,0,7);x.fill();
+  x.fillStyle='#9fcf5e';x.beginPath();x.ellipse(w/2+60,y+560,120,50,.3,0,7);x.fill();
+  tube(w/2+250,y+430,.9,'#b7da5c');
+  txt('촉촉한 제형',y+160,40,'#1d5c45','700');
+  y+=1000;
+  // 4 features
+  x.fillStyle='#fff';x.fillRect(0,y,w,800);
+  txt('3가지 포인트',y+150,40,'#1d2b21','700');
+  ['SPF 50+','무기자차','저자극'].forEach((t,i)=>{const cx=170+i*280;x.fillStyle=['#fde2c8','#d8eefc','#e5dcfb'][i];x.beginPath();x.arc(cx,y+400,110,0,7);x.fill();
+    x.fillStyle='#1d2b21';x.font='700 30px "Noto Sans KR",sans-serif';x.textAlign='center';x.fillText(t,cx,y+410);
+    x.fillStyle='#6b7a70';x.font='22px sans-serif';x.fillText(['자외선 차단','mineral filter','gentle'][i],cx,y+580);});
+  y+=800;
+  // 5 lifestyle scene
+  const g=x.createLinearGradient(0,y,0,y+1100);g.addColorStop(0,'#ffd9a8');g.addColorStop(1,'#ff9f7a');
+  x.fillStyle=g;x.fillRect(0,y,w,1100);
+  x.fillStyle='#ffe9c9';x.beginPath();x.arc(700,y+250,120,0,7);x.fill();
+  x.fillStyle='#f0c48d';x.fillRect(0,y+800,w,300);
+  tube(380,y+620,1.4,'#b7da5c');tube(540,y+680,1,'#a9cf4e');
+  y+=1100;
+  // 6 size chart
+  x.fillStyle='#fff';x.fillRect(0,y,w,700);
+  txt('제품 정보',y+130,38,'#1d2b21','700');
+  const rows=[['용량','40ml x 3'],['사용기한','제조일로부터 36개월'],['제조국','대한민국'],['피부 타입','모든 피부']];
+  rows.forEach((r,i)=>{const yy=y+220+i*90;x.strokeStyle='#d7ddd9';x.strokeRect(120,yy,660,90);x.fillStyle='#f3f6f4';x.fillRect(121,yy+1,219,88);
+    x.fillStyle='#1d2b21';x.font='500 26px "Noto Sans KR",sans-serif';x.textAlign='left';x.fillText(r[0],150,yy+56);x.fillText(r[1],370,yy+56);});
+  y+=700;
+  // 7 black caution
+  x.fillStyle='#111';x.fillRect(0,y,w,c.height-y);
+  ['화면 해상도에 따라 색상이 다르게 보일 수 있습니다.','Colors may vary depending on your screen.','제조 과정의 미세한 차이는 불량이 아닙니다.','Minor differences are not defects.'].forEach((t,i)=>txt(t,y+150+i*80,i%2?22:28,i%2?'#9aa3a0':'#fff'));
+  return c.toDataURL('image/jpeg',.9);
+}
+
+/* ---------- AI-like segmentation (row analysis) ---------- */
+function analyse(img){
+  const sw=200, sh=Math.round(img.height*sw/img.width), c=document.createElement('canvas');
+  c.width=sw;c.height=sh;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,sw,sh);
+  const d=x.getImageData(0,0,sw,sh).data, rows=[];
+  for(let r=0;r<sh;r++){let s=0,ss=0,R=0,G=0,B=0;
+    for(let q=0;q<sw;q++){const i=(r*sw+q)*4,l=.3*d[i]+.59*d[i+1]+.11*d[i+2];s+=l;ss+=l*l;R+=d[i];G+=d[i+1];B+=d[i+2];}
+    const m=s/sw;rows.push({sd:Math.sqrt(Math.max(0,ss/sw-m*m)),c:[R/sw,G/sw,B/sw]});}
+  const flat=rows.map(r=>r.sd<4), minGap=Math.max(6,Math.round(sw*.05));
+  const cuts=[{y:0}]; let run=0;
+  for(let r=0;r<sh;r++){
+    if(flat[r])run++;else{if(run>=minGap&&r-run>0)cuts.push({y:r-Math.round(run/2)});run=0;}
+    if(r>0){const a=rows[r-1].c,b=rows[r].c,dist=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
+      if(dist>60&&flat[r]&&flat[r-1])cuts.push({y:r,jump:true});}
+  }
+  cuts.push({y:sh,jump:true});cuts.sort((p,q)=>p.y-q.y);
+  const uniq=[];cuts.forEach(c=>{const l=uniq[uniq.length-1];if(l&&c.y-l.y<3){l.jump=l.jump||c.jump;}else uniq.push({...c});});
+  const k=img.height/sh;
+  let res=[];for(let i=0;i<uniq.length-1;i++)res.push({t:uniq[i].y*k,b:uniq[i+1].y*k,jt:!!uniq[i].jump||i===0,jb:!!uniq[i+1].jump});
+  const small=img.width*.55;let changed=true;
+  while(changed){changed=false;
+    for(let i=0;i<res.length;i++){const s=res[i];if(s.b-s.t>=small)continue;
+      if(i<res.length-1&&!s.jb){res[i]={t:s.t,b:res[i+1].b,jt:s.jt,jb:res[i+1].jb};res.splice(i+1,1);changed=true;break;}
+      if(i>0&&!s.jt){res[i-1]={t:res[i-1].t,b:s.b,jt:res[i-1].jt,jb:s.jb};res.splice(i,1);changed=true;break;}}}
+  res=res.filter(s=>s.b-s.t>40);
+  return res.map(s=>({...s,...classify(img,s)}));
+}
+function classify(img,s){
+  const c=document.createElement('canvas'),w=80,h=Math.max(8,Math.round((s.b-s.t)*80/img.width));
+  c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,s.t,img.width,s.b-s.t,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,bg=[d[0],d[1],d[2]];let col=0;
+  for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);
+    const far=Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2]);if(mx-mn>30&&far>45)col++;}
+  const r=col/(w*h);return {photo:r>.06};
+}
+function trimRange(img,s){
+  const c=document.createElement('canvas'),w=120,h=Math.max(4,Math.round((s.b-s.t)*120/img.width));
+  c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,s.t,img.width,s.b-s.t,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,flat=r=>{let s0=0,ss=0;for(let q=0;q<w;q++){const i=(r*w+q)*4,l=.3*d[i]+.59*d[i+1]+.11*d[i+2];s0+=l;ss+=l*l;}const m=s0/w;return Math.sqrt(Math.max(0,ss/w-m*m))<4;};
+  let a=0,b=h-1;while(a<b&&flat(a))a++;while(b>a&&flat(b))b--;
+  const k=(s.b-s.t)/h,pad=12;return {t:Math.max(s.t,s.t+a*k-pad),b:Math.min(s.b,s.t+(b+1)*k+pad)};
+}
+
+/* ---------- crop rendering ---------- */
+function crop(s,size){
+  const r=s, ch=r.b-r.t, sq=false;
+  const c=document.createElement('canvas'),x=c.getContext('2d');
+  if(sq){const side=Math.max(W,ch);const sc=size?size/side:1;c.width=c.height=Math.round(side*sc);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    x.drawImage(src,0,r.t,W,ch,(c.width-W*sc)/2,(c.height-ch*sc)/2,W*sc,ch*sc);}
+  else{const sc=size?size/Math.max(W,ch):1;c.width=Math.round(W*sc);c.height=Math.round(ch*sc);x.drawImage(src,0,r.t,W,ch,0,0,c.width,c.height);}
+  return {c,w:sq?Math.max(W,ch):W,h:sq?Math.max(W,ch):ch};
+}
+
+/* ---------- render modal ---------- */
+function render(){
+  const st=$('stage'), k=st.clientWidth/W||1;
+  st.querySelectorAll('.seg').forEach(e=>e.remove());
+  segs.forEach((s,i)=>{const e=document.createElement('div');e.className='seg '+(s.on?'on':'off');
+    e.style.top=s.t*k+'px';e.style.height=(s.b-s.t)*k+'px';e.dataset.i=i;
+    e.innerHTML=`<i>${i+1}</i><span class="hd t" data-h="t"></span><span class="hd b" data-h="b"></span>`;st.appendChild(e);});
+  const L=$('list');L.innerHTML='';
+  segs.forEach((s,i)=>{const it=document.createElement('div');it.className='item'+(s.on?' on':'');
+    const {c}=crop(s,176);
+    it.innerHTML=`<input type="checkbox" aria-label="구간 ${i+1} 선택" ${s.on?'checked':''}><span class="cv"></span>
+      <div><b>구간 ${i+1}${s.manual?' · 직접 자름':''}</b></div>
+      <button class="del" aria-label="구간 ${i+1} 삭제">삭제</button>`;
+    it.querySelector('.cv').replaceWith(c);
+    it.onclick=e=>{if(e.target.closest('.del'))return;s.on=!s.on;render();
+      document.querySelector(`.seg[data-i="${i}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});};
+    it.querySelector('input').onclick=e=>e.preventDefault();
+    it.querySelector('.del').onclick=e=>{e.stopPropagation();segs.splice(i,1);render();};
+    L.appendChild(it);});
+  const n=segs.filter(s=>s.on).length;
+  $('sum').textContent=`선택 ${n}장 · 추가하면 사진 ${gallery.length+n}장 (최대 24장)`;
+  $('apply').disabled=false;
+}
+
+/* ---------- interactions on stage ---------- */
+let drag=null;
+$('stage').addEventListener('pointerdown',e=>{
+  const st=$('stage'),k=st.clientWidth/W,rect=st.getBoundingClientRect(),y=(e.clientY-rect.top)/k;
+  const h=e.target.closest('.hd'),sg=e.target.closest('.seg');
+  if(h){drag={mode:'edge',i:+sg.dataset.i,edge:h.dataset.h};}
+  else{drag={mode:'new',y0:y,y1:y,moved:false,seg:sg?+sg.dataset.i:-1};
+    const d=document.createElement('div');d.className='draw';d.id='drw';st.appendChild(d);}
+  st.setPointerCapture(e.pointerId);e.preventDefault();
+});
+$('stage').addEventListener('pointermove',e=>{
+  if(!drag)return;const st=$('stage'),k=st.clientWidth/W,rect=st.getBoundingClientRect(),y=Math.max(0,Math.min(H,(e.clientY-rect.top)/k));
+  if(drag.mode==='edge'){const s=segs[drag.i];if(drag.edge==='t')s.t=Math.min(y,s.b-60);else s.b=Math.max(y,s.t+60);
+    const el=st.querySelector(`.seg[data-i="${drag.i}"]`);el.style.top=s.t*k+'px';el.style.height=(s.b-s.t)*k+'px';}
+  else{drag.y1=y;if(Math.abs(drag.y1-drag.y0)*k>8)drag.moved=true;const d=$('drw');const a=Math.min(drag.y0,drag.y1),b=Math.max(drag.y0,drag.y1);d.style.top=a*k+'px';d.style.height=(b-a)*k+'px';}
+});
+$('stage').addEventListener('pointerup',()=>{
+  if(!drag)return;$('drw')?.remove();
+  if(drag.mode==='edge'){render();}
+  else if(drag.moved){const a=Math.min(drag.y0,drag.y1),b=Math.max(drag.y0,drag.y1);
+    if(b-a>60){const s={t:a,b,manual:true,on:true};Object.assign(s,classify(src,s));segs.push(s);segs.sort((p,q)=>p.t-q.t);render();toast('직접 자른 구간을 추가했어요');}}
+  else if(drag.seg>=0){segs[drag.seg].on=!segs[drag.seg].on;render();}
+  drag=null;
+});
+
+/* ---------- gallery ---------- */
+function drawGal(){
+  const g=$('gal');g.innerHTML='';
+  gallery.forEach((p,i)=>{const d=document.createElement('div');d.className='th';
+    d.innerHTML=`${i===0?'<span class="tag">대표</span>':p.fromDetail?'<span class="tag d">상세에서</span>':''}<img alt="상품 사진 ${i+1}"><button class="x" aria-label="사진 ${i+1} 삭제">×</button>`;
+    d.querySelector('img').src=p.url;d.querySelector('.x').onclick=()=>{gallery.splice(i,1);drawGal();};g.appendChild(d);});
+  const a=document.createElement('div');a.className='add';a.innerHTML='<div><b>사진 추가</b>끌어놓기</div>';g.appendChild(a);
+  $('cnt').textContent=`사진 ${gallery.length}장`;
+}
+function sample(col,label){const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,300,300);
+  x.fillStyle=col;x.beginPath();x.roundRect(110,40,80,200,16);x.fill();x.fillStyle='#2f6b4f';x.fillRect(122,235,56,30);
+  x.fillStyle='#fff';x.font='bold 14px sans-serif';x.textAlign='center';x.fillText(label,150,90);return c.toDataURL();}
+
+/* ---------- open / load ---------- */
+function load(url){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=url;});}
+async function open(url){
+  src=await load(url);W=src.width;H=src.height;$('big').src=url;
+  $('ov').classList.add('on');document.body.style.overflow='hidden';
+  await new Promise(r=>requestAnimationFrame(r));
+  segs=analyse(src).map(s=>({...s,on:false}));render();
+  toast(`AI가 ${segs.length}개 구간으로 나눴어요. 쓸 구간을 골라주세요`);
+}
+function close(){$('ov').classList.remove('on');document.body.style.overflow='';}
+let demoUrl=null;
+$('openBtn').onclick=()=>open(demoUrl||(demoUrl=demo()));
+$('up').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>open(r.result);r.readAsDataURL(f);e.target.value='';};
+$('cancel').onclick=close;
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')close();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))close();});
+addEventListener('resize',()=>{if($('ov').classList.contains('on'))render();});
+$('apply').onclick=()=>{
+  const sel=segs.filter(s=>s.on);if(!sel.length){toast('추가할 구간을 하나 이상 골라주세요');return;}
+  const room=24-gallery.length,use=sel.slice(0,room);
+  use.forEach(s=>gallery.push({url:crop(s,1200).c.toDataURL('image/jpeg',.9),fromDetail:true}));
+  drawGal();close();toast(`${use.length}장을 상품 사진에 추가했어요${sel.length>room?' (24장 한도로 일부 제외)':''}`);
+};
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600);}
+
+gallery=[{url:sample('#b7da5c','SOOTHE')},{url:sample('#a9cf4e','SET')},{url:sample('#c5e27a','40ml')}];
+drawGal();
+}
+</script>
+</body>
+</html>
