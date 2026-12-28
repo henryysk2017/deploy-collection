@@ -125,6 +125,9 @@ a { color: inherit; text-decoration: none; cursor: pointer; }
 .adopt { border: 1px solid #16a34a !important; color: #15803d !important; border-radius: 6px; padding: 3px 10px; font-weight: 700; }
 .popnote { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:10px; padding:10px 14px; font-size:13px; margin:0 0 12px; }
 .asknote { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 4px 0 18px; }
+.vgate { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; color: #166534; margin-bottom: 14px; }
+.inp { border: 1px solid #d1d5db; border-radius: 8px; padding: 9px 12px; font-size: 14px; }
+.list.card { width: 100%; }
 .hidden { color: #9ca3af; font-size: 13px; background: #f7f8fa; border-radius: 6px; padding: 10px 12px; margin: 6px 0; }
 .rbox { margin: 8px 0 0 34px; }
 
@@ -227,7 +230,7 @@ textarea.field { height: 220px; resize: vertical; line-height: 1.8; }
 <nav class="gnb">
   <span class="logo"><i>S</i>selvo</span>
   <a class="menu" onclick="notYet()">소싱</a><a class="menu" onclick="notYet()">상품목록</a><a class="menu" onclick="notYet()">주문/송장</a><a class="menu" onclick="notYet()">작업 현황</a><a class="menu" onclick="notYet()">마진·배송비 계산기</a><a class="menu" onclick="notYet()">요금제</a>
-  <a class="menu" id="m-comm" href="#/">커뮤니티<span class="newdot"></span></a>
+  <a class="menu" id="m-comm" href="#/">커뮤니티</a>
   <div class="right"><span class="acct">eBay @fashion_people ▾</span><span class="uname">김연수 <span class="role">대표</span></span><a class="btn" id="m-my" onclick="notYet()">마이페이지</a></div>
 </nav>
 <main id="app"></main>
@@ -254,7 +257,7 @@ const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
 const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
 function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
-const KEY = 'selvo-community-proto-v16';
+const KEY = 'selvo-community-proto-v1-r1';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -263,7 +266,7 @@ const H = 3600e3, D = 24 * H;
 function seed() {
   const t = now();
   return {
-    me: { nick: 'seller0315', agreed: false, joined: '셀보 8개월', restrictedUntil: null, medal: true, showMedal: true },
+    me: { nick: 'seller0315', agreed: false, verified: false, joined: '셀보 8개월', restrictedUntil: null, medal: false, showMedal: false },
     users: {
       ops: { nick: '셀보 운영팀', joined: '', staff: true },
       u1: { nick: '새벽발송', joined: '셀보 6개월' },
@@ -291,6 +294,7 @@ function seed() {
       { id: 12, author: 'u5', tag: '질문', title: '반품 배송비는 보통 누가 부담하시나요?', body: '사이즈 안 맞는다고 반품 요청이 왔는데 국제 반품이라 배송비가 꽤 나오네요.', at: t - 10 * D, likes: ['l1', 'l2', 'l3'], views: 77 }
     ],
     comments: [
+      { id: 60, postId: 2, author: 'ops', parent: null, body: '미국행 K-Packet은 연말에 평소보다 1~2주 더 걸리는 경우가 많습니다. 3주가 지나도 트래킹이 멈춰 있으면 우체국 고객센터에 행방조사를 신청해 주세요.', at: Date.now() - 50 * 60e3, likes: [], reports: [] },
       { id: 11, postId: 2, author: 'u2', parent: null, body: '저도 이번 달 3건 정도 멈췄다가 4주차에 다 풀렸어요. 구매자한테는 트래킹 화면 캡처 보내면서 연말이라 지연된다고 먼저 메시지 보내니까 분쟁은 없었습니다.', at: t - 1 * H, likes: Array.from({length: 18}, (_, i) => 'a' + i), reports: [] },
       { id: 12, postId: 2, author: 'u3', parent: null, body: '급한 건은 EMS로 바꿔 보내고 있어요. 단가 차이가 크지 않은 상품만요.', at: t - 40 * 60e3, likes: Array.from({length: 7}, (_, i) => 'b' + i), reports: [] },
       { id: 13, postId: 2, author: 'u1', parent: 12, body: 'EMS로 바꾸면 배송비 차이 얼마나 나세요?', at: t - 30 * 60e3, likes: ['c1'], reports: [] },
@@ -322,13 +326,15 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return tru
 function resetAll() { S = seed(); save(); location.hash = '#/'; render(); toast('처음 상태로 되돌렸습니다'); }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function ulink(id, inner) { return `<span class="ulink" onclick="event.stopPropagation(); goUser('${id}')">${inner}</span>`; }
+function ulink(id, inner) { return inner; }
+function ulink_v2(id, inner) { return `<span class="ulink" onclick="event.stopPropagation(); goUser('${id}')">${inner}</span>`; }
 function goUser(id) { location.hash = id === ME ? '#/me' : '#/u/' + id; }
 function nick(id) { return id === ME ? S.me.nick : (S.users[id] ? S.users[id].nick : '알 수 없음'); }
 function staffBadge(id) { return S.users[id] && S.users[id].staff ? '<span class="badge" style="border-color:#16a34a; color:#15803d">운영팀</span>' : ''; }
 function joined(id) { return id === ME ? S.me.joined : (S.users[id] ? S.users[id].joined : ''); }
 function tierOf(id) { if (id === ME) return S.me.medal || null; return (S.users[id] && S.users[id].medal) || null; }
-function tierBadge(id) { return tierOf(id) ? `<span title="${TOP_TEXT}">${topBadge()}</span>` : ''; }
+function tierBadge(id) { return ''; }
+function tierBadge_v2(id) { return tierOf(id) ? `<span title="${TOP_TEXT}">${topBadge()}</span>` : ''; }
 function hot(n) { return n >= LIKE_GOAL; }
 function hotPost(p) { return p.tag !== NOTICE && (p.likes.length >= LIKE_GOAL || cmtCount(p.id) >= LIKE_GOAL); }
 function isPop(p) { return hotPost(p); }
@@ -373,8 +379,6 @@ function render() {
   if ((m = h.match(/^#\/post\/(\d+)/))) app.innerHTML = viewPost(+m[1]);
   else if ((m = h.match(/^#\/edit\/(\d+)/))) app.innerHTML = viewWrite(+m[1]);
   else if (h.startsWith('#/write')) app.innerHTML = viewWrite();
-  else if ((m = h.match(/^#\/me(?:\/(\w+))?/))) app.innerHTML = viewMe(m[1] || 'posts');
-  else if ((m = h.match(/^#\/u\/(\w+)(?:\/(\w+))?/))) app.innerHTML = viewUser(m[1], m[2] || 'posts');
   else app.innerHTML = viewList();
   document.getElementById('m-comm').classList.add('on');
   afterRender();
@@ -390,7 +394,7 @@ function postRow(p) {
     <div class="vote"><span class="n">${p.likes.length}</span>좋아요</div>
     <div class="body"><span class="tag" ${p.tag === NOTICE ? 'style="color:#15803d"' : ''}>${esc(p.tag)}</span>
       <div class="t">${esc(p.title)}</div><div class="p">${esc(p.body.replace(/\n/g, ' '))}</div>
-      <div class="meta">${p.tag === NOTICE ? '' : `<span class="nick">${ulink(p.author, esc(nick(p.author)))}</span>`}${staffBadge(p.author)}${tierBadge(p.author)}${p.tag === NOTICE ? `<span class="ntime">${fullDate(p.at, true)} 게시</span>${isNewNotice(p) ? '<span class="nnew">NEW</span>' : ''}` : `<span>${ago(p.at)}</span>`}<span>조회 ${p.views || 0}</span>${p.tag === NOTICE ? '' : `<span>💬 ${cmtCount(p.id)}</span>`}${hotPost(p) ? (LV.tag === POPULAR ? `<span class="hotlbl">🔥 ${ago(popAt(p))} 인기글 달성</span>` : '<span class="hotlbl">🔥 인기글</span>') : ''}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
+      <div class="meta">${p.tag === NOTICE ? '' : `<span class="nick">${ulink(p.author, esc(nick(p.author)))}</span>`}${staffBadge(p.author)}${tierBadge(p.author)}${p.tag === NOTICE ? `<span class="ntime">${fullDate(p.at, true)} 게시</span>` : `<span>${ago(p.at)}</span>`}${p.tag === NOTICE ? '' : `<span>💬 ${cmtCount(p.id)}</span>`}${p.author === ME ? '<span class="badge">내 글</span>' : ''}</div>
     </div>${(p.images || []).length ? `<div class="thumbwrap"><img class="thumb" src="${p.images[0]}" alt="">${p.images.length > 1 ? `<span class="cnt2">+${p.images.length - 1}</span>` : ''}</div>` : ''}</div>`;
 }
 function sorter(mode) {
@@ -399,7 +403,7 @@ function sorter(mode) {
   return (a, b) => b.at - a.at;
 }
 function sortBar(cur, fn, popTab) {
-  return `<span class="sort">${[['new', popTab ? '인기글 된 순' : '최신순'], ['like', '좋아요순'], ['cmt', '댓글순']].map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" onclick="${fn}('${k}')">${l}</button>`).join(' · ')}</span>`;
+  return `<span class="sort">${[['new', '최신순'], ['like', '좋아요순']].map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" onclick="${fn}('${k}')">${l}</button>`).join(' · ')}</span>`;
 }
 function listItems() {
   let ps = S.posts.filter(p => !p.deleted && !postHidden(p));
@@ -421,35 +425,17 @@ function viewList() {
   const myHot = S.posts.filter(p => p.author === ME && !p.deleted && hotPost(p)).length + S.comments.filter(c => c.author === ME && !c.deleted && hot(c.likes.length)).length;
   return `<div class="page">
     <div class="title-row"><div><h1>커뮤니티 <span class="chip">${esc(S.me.nick)}</span></h1><p>셀러끼리 묻고 답하는 곳입니다. 커뮤니티에서는 닉네임만 보입니다.</p></div>
-      <div class="acts2"><a class="btn lg" href="#/me">내 활동</a><button class="btn main lg" onclick="goWrite()">✏️ 글쓰기</button></div></div>
+      <div class="acts2"><button class="btn lg" onclick="showRules()">이용 규칙</button><button class="btn main lg" onclick="goWrite()">✏️ 글쓰기</button></div></div>
     <div class="tabs">
       ${['전체'].concat(TAGS).map(t => `<button class="tab ${LV.tag === t ? 'on' : ''}" onclick="setTag('${t}')">${t}</button>`).join('')}
       <span style="width:1px; height:18px; background:#d1d5db; margin:0 6px"></span>
-      <button class="tab ${LV.tag === POPULAR ? 'on' : ''}" onclick="setTag(POPULAR)">🔥 인기글 모아보기</button>
-      <button class="tab ${LV.tag === NOTICE ? 'on' : ''}" onclick="setTag(NOTICE)">📢 공지사항${S.posts.some(p => p.tag === NOTICE && !p.deleted && now() - p.at < 3 * D) ? '<span class="newdot"></span>' : ''}</button>
+      <button class="tab ${LV.tag === NOTICE ? 'on' : ''}" onclick="setTag(NOTICE)">📢 공지사항</button>
       <div class="tools">
-        ${LV.tag === NOTICE ? '' : `<label class="vchk"><input type="checkbox" ${LV.cert ? 'checked' : ''} onchange="LV.cert=this.checked; render()">${MEDAL(14)} 탑셀러 글만</label>`}
         ${LV.tag === NOTICE ? '' : sortBar(LV.sort, 'setSort', LV.tag === POPULAR)}
         <input class="search" id="q" placeholder="제목·내용 검색">
       </div>
     </div>
-    <div class="grid">
-      <div class="card list" id="list">${listItems()}</div>
-      <div class="side">
-        <div class="card"><h3>내 활동</h3>
-          <div class="stat"><span>내가 쓴 글</span><b>${mine}</b></div>
-          <div class="stat"><span>내가 쓴 댓글</span><b>${myC}</b></div>
-          <div class="stat"><span>좋아요 누른 글</span><b>${S.posts.filter(p => !p.deleted && p.likes.includes(ME)).length}</b></div>
-          <div class="stat"><span>🔥 인기글·인기 댓글</span><b>${myHot}</b></div>
-          <a class="link" href="#/me" style="display:inline-block; margin-top:8px">내 활동 전체 보기</a></div>
-        <div class="card">
-          <div class="rule-h">인기 표시</div>
-          <div class="rule"><span class="hotlbl">🔥 인기글</span><span>좋아요나 댓글 ${LIKE_GOAL}개 이상</span></div>
-          <div class="rule-h" style="margin-top:14px">셀러 표시</div>
-          <div class="rule">${topBadge(true)}<span>월 매출 1,500만 원 이상</span></div>
-          <div class="small" style="margin-top:6px">eBay 연동 매출로 매달 1일 갱신됩니다</div>
-          <a class="link" style="display:inline-block; margin-top:12px" onclick="showRules()">커뮤니티 이용 규칙</a></div>
-      </div>
+    <div class="card list" id="list">${listItems()}</div>
     </div></div>`;
 }
 
@@ -465,17 +451,14 @@ function viewPost(id) {
   if (!viewPost.seen[id]) { viewPost.seen[id] = 1; p.views = (p.views || 0) + 1; save(); }
   const liked = p.likes.includes(ME);
   const isMine = p.author === ME;
-  const roots = S.comments.filter(c => c.postId === id && !c.parent && !c.deleted);
-  const vis = roots.filter(c => c.reports.length < REPORT_LIMIT);
-  const top = vis.filter(c => hot(c.likes.length)).sort((a, b) => b.likes.length - a.likes.length).slice(0, 3);
-  const others = roots.filter(c => !top.includes(c)).sort((a, b) => a.at - b.at);
+  const others = S.comments.filter(c => c.postId === id && !c.deleted).sort((a, b) => a.at - b.at);
   const myPostReported = (S.postReports[id] || []).includes(ME);
   return `<div class="page"><div class="col">
     <a class="back" href="#/">← 목록으로</a>
     <div class="card post">
       <span class="tag">${esc(p.tag)}</span>
       <h1>${esc(p.title)}</h1>
-      <div class="who">${p.tag === NOTICE ? '' : `<b>${ulink(p.author, esc(nick(p.author)))}</b>`}${staffBadge(p.author)}${tierBadge(p.author)}${joined(p.author) ? `<span class="badge">${joined(p.author)}</span>` : ''}${isMine ? '<span class="badge">내 글</span>' : ''}${p.tag === NOTICE ? `<span class="ntime">${fullDate(p.at, true)} 게시</span>${isNewNotice(p) ? '<span class="nnew">NEW</span>' : ''}` : `<span>${ago(p.at)}</span>`}<span>조회 ${p.views || 0}</span></div>
+      <div class="who">${p.tag === NOTICE ? '' : `<b>${esc(nick(p.author))}</b>`}${staffBadge(p.author)}${isMine ? '<span class="badge">내 글</span>' : ''}${p.tag === NOTICE ? `<span class="ntime">${fullDate(p.at, true)} 게시</span>` : `<span>${ago(p.at)}</span>`}</div>
       <div class="text">${esc(p.body)}</div>
       ${(p.images || []).length ? `<div class="gallery">${p.images.map(src => `<img src="${src}" alt="" onclick="zoom(this.src)">`).join('')}</div>` : ''}
       <div class="acts">
@@ -491,7 +474,6 @@ function viewPost(id) {
     ${p.tag === NOTICE ? `<div class="card cmts nocmt">공지사항에는 댓글을 달 수 없습니다. 궁금한 점은 <a class="link" onclick="notYet()">마이페이지 &gt; 문의하기</a>로 남겨 주세요.</div>` : `<div class="card cmts">
       <h3>댓글 ${cmtCount(id)}</h3>
       ${commentInput('root')}
-      ${top.map(c => `<div class="picked"><div class="lbl">🔥 인기 댓글</div>${commentBlock(c, p)}</div>`).join('')}
       ${others.map(c => commentBlock(c, p)).join('')}
     </div>`}
   </div></div>`;
@@ -502,6 +484,7 @@ function reportPop(handler, already) {
 }
 function commentInput(key, parentId) {
   if (restricted()) return key === 'root' ? restrictBox() : '';
+  if (!S.me.verified) return `<div class="vgate"><span>📱 댓글을 쓰려면 휴대폰 인증이 한 번 필요합니다. 글 읽기는 인증 없이 됩니다.</span><button class="btn main sm" onclick="showVerify()">휴대폰 인증하기</button></div>`;
   return `<div class="cinput"><textarea id="ci-${key}" placeholder="${parentId ? '답글을 남겨주세요' : '댓글을 남겨주세요'}"></textarea>
     <button class="btn main sm" style="margin-top:4px" onclick="addComment('${key}', ${parentId || 'null'})">등록</button></div>
     <div class="ferr" id="ce-${key}"></div>`;
@@ -511,18 +494,13 @@ function commentBlock(c, p) {
   const mine = c.author === ME;
   const replies = S.comments.filter(r => r.parent === c.id && !r.deleted).sort((a, b) => a.at - b.at);
   const body = hidden ? `<div class="hidden">신고가 접수되어 운영팀이 확인 중인 댓글입니다.</div>` : `
-    <div class="h"><b>${ulink(c.author, esc(nick(c.author)))}</b>${tierBadge(c.author)}${joined(c.author) ? `<span class="badge">${joined(c.author)}</span>` : ''}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span></div>
+    <div class="h"><b>${esc(nick(c.author))}</b>${staffBadge(c.author)}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span></div>
     ${editC === c.id ? editBox(c) : `<div class="t">${esc(c.body)}</div>`}
     <div class="f">
-      <button class="${c.likes.includes(ME) ? 'on' : ''}" onclick="likeC(${c.id})">👍 ${c.likes.length}</button>
-      <button onclick="toggleReply(${c.id})">답글</button>
       ${mine ? `<button onclick="startEditC(${c.id})">수정</button><button onclick="delC(${c.id})">삭제</button>` : `<button onclick="toggleMenu(${c.id})">신고</button>`}
       ${openMenu === c.id ? reportPop(`reportC(${c.id}, this.dataset.r)`, c.reports.includes(ME)) : ''}
     </div>`;
-  return `<div class="c">${body}
-    ${replies.map(r => replyBlock(r, p)).join('')}
-    ${replyTo === c.id ? `<div class="rbox">${commentInput('r' + c.id, c.id)}</div>` : ''}
-  </div>`;
+  return `<div class="c">${body}</div>`;
 }
 function replyBlock(r, p) {
   const hidden = r.reports.length >= REPORT_LIMIT;
@@ -612,13 +590,13 @@ function reportPost(id, reason) {
 function delPost(id) {
   if (!confirmBox('글을 삭제할까요? 달린 댓글도 함께 보이지 않게 됩니다.')) return;
   S.posts.find(p => p.id === id).deleted = true; save();
-  location.hash = '#/me'; toast('삭제했습니다');
+  location.hash = '#/'; toast('삭제했습니다');
 }
 function confirmBox(msg) { return window.confirm(msg); }
 
 /* ---------- write ---------- */
 let W = null;
-function goWrite() { location.hash = '#/write'; }
+function goWrite() { ensureVerified(() => { location.hash = '#/write'; }); }
 function viewWrite(editId) {
   if (restricted()) return `<div class="page"><div class="col"><a class="back" href="#/">← 목록으로</a>${restrictBox()}</div></div>`;
   const editing = editId ? S.posts.find(p => p.id === editId && p.author === ME && !p.deleted) : null;
@@ -822,6 +800,23 @@ function saveNick() {
 }
 
 /* ---------- rules modal ---------- */
+function ensureVerified(cb) { if (S.me.verified) return cb(); showVerify(cb); }
+function showVerify(cb) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:40';
+  wrap.innerHTML = `<div class="card" style="width:440px;max-width:92vw;padding:26px 28px">
+    <div style="font-size:18px;font-weight:800;margin-bottom:6px">휴대폰 인증</div>
+    <div class="small" style="margin-bottom:16px;line-height:1.6">커뮤니티에 글과 댓글을 쓰려면 처음 한 번만 인증해 주세요. 번호는 다른 셀러에게 보이지 않습니다.</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><input class="inp" id="vp" placeholder="휴대폰 번호 (- 없이)" style="flex:1"><button class="btn" id="vs">인증번호 받기</button></div>
+    <div id="vc" style="display:none;gap:8px;margin-bottom:6px"><input class="inp" id="vn" placeholder="인증번호 6자리" style="flex:1"><button class="btn main" id="vo">확인</button></div>
+    <div class="small" id="vh" style="min-height:18px;color:#6b7280"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="vx">닫기</button></div></div>`;
+  document.body.appendChild(wrap);
+  const $ = id => wrap.querySelector('#' + id);
+  $('vx').onclick = () => wrap.remove();
+  $('vs').onclick = () => { if (!/^01\d{8,9}$/.test($('vp').value.replace(/-/g, ''))) { $('vh').textContent = '휴대폰 번호를 확인해 주세요.'; return; } $('vc').style.display = 'flex'; $('vh').textContent = '문자로 받은 인증번호를 입력해 주세요. (시안: 아무 6자리)'; $('vn').focus(); };
+  $('vo').onclick = () => { if (!/^\d{6}$/.test($('vn').value)) { $('vh').textContent = '인증번호 6자리를 입력해 주세요.'; return; } S.me.verified = true; save(); wrap.remove(); toast('인증되었습니다. 이제 글과 댓글을 쓸 수 있습니다'); if (cb) cb(); else keepScroll(render); };
+}
 function showRules(needAgree, cb) {
   const wrap = document.createElement('div');
   wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:40';
