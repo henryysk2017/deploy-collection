@@ -257,7 +257,7 @@ const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
 const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
 function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
-const KEY = 'selvo-community-proto-v1-r5';
+const KEY = 'selvo-community-proto-v1-r6';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -470,7 +470,7 @@ function viewPost(id) {
         <button class="up ${liked ? 'on' : ''}" onclick="likePost(${id})">👍 좋아요 ${p.likes.length}</button>
         <div class="r">
           <button class="btn sm" onclick="copyLink()">링크 복사</button>
-          ${isMine ? `<button class="btn sm" onclick="location.hash='#/edit/${id}'">수정</button><button class="btn sm danger" onclick="delPost(${id})">삭제</button>`
+          ${isMine ? `<button class="btn sm danger" onclick="delPost(${id})">삭제</button>`
                    : `<button class="btn sm" onclick="toggleMenu('post')">⋯</button>`}
           ${openMenu === 'post' ? reportPop(`reportPost(${id}, this.dataset.r)`, myPostReported) : ''}
         </div>
@@ -489,7 +489,7 @@ function reportPop(handler, already) {
 }
 function commentInput(key, parentId) {
   if (restricted()) return key === 'root' ? restrictBox() : '';
-  return `<div class="cinput"><textarea id="ci-${key}" placeholder="${parentId ? '답글을 남겨주세요' : '댓글을 남겨주세요'}"></textarea>
+  return `<div class="cinput"><textarea id="ci-${key}" placeholder="${parentId ? '답글을 남겨주세요' : '댓글을 남겨주세요 (등록 후에는 수정할 수 없습니다)'}"></textarea>
     <button class="btn main sm" style="margin-top:4px" onclick="addComment('${key}', ${parentId || 'null'})">등록</button></div>
     <div class="ferr" id="ce-${key}"></div>`;
 }
@@ -501,7 +501,7 @@ function commentBlock(c, p) {
     <div class="h"><b>${esc(nick(c.author))}</b>${staffBadge(c.author)}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span></div>
     ${editC === c.id ? editBox(c) : `<div class="t">${esc(c.body)}</div>`}
     <div class="f">
-      ${mine ? `<button onclick="startEditC(${c.id})">수정</button><button onclick="delC(${c.id})">삭제</button>` : `<button onclick="toggleMenu(${c.id})">신고</button>`}
+      ${mine ? `<button onclick="delC(${c.id})">삭제</button>` : `<button onclick="toggleMenu(${c.id})">신고</button>`}
       ${openMenu === c.id ? reportPop(`reportC(${c.id}, this.dataset.r)`, c.reports.includes(ME)) : ''}
     </div>`;
   return `<div class="c">${body}</div>`;
@@ -626,7 +626,7 @@ function viewWrite(editId) {
       ${S.me.agreed ? '' : `<div class="rules"><div class="lab" style="margin:0">커뮤니티 이용 규칙</div>
         <div style="margin:12px 0 4px">${rulesHtml()}</div>
         <label class="chk"><input type="checkbox" id="wa" onchange="chk()"> 이용 규칙을 확인했고 동의합니다 <span class="muted" style="font-weight:400; font-size:12px">(처음 1회만)</span></label></div>`}
-      <div class="foot"><button class="btn" onclick="history.back()">취소</button><button class="btn main" id="wsub" onclick="submitPost()" disabled>${editing ? '수정 완료' : '등록'}</button></div>
+      <div class="foot"><span class="muted" id="wnote" style="margin-right:auto; font-size:13px">등록한 글은 수정할 수 없고 삭제만 됩니다</span><button class="btn" onclick="history.back()">취소</button><button class="btn main" id="wsub" onclick="submitPost()" disabled>${editing ? '수정 완료' : '등록'}</button></div>
     </div></div></div>`;
 }
 function chk() {
