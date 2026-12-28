@@ -160,9 +160,9 @@ selvo
 <div style="font-size: 12px; color: #6B7280; margin-top: 3px">{{r.latest.date}} 발행</div>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px">
 <button style="border: none; background: none; padding: 0; font-size: 12px; color: #15803D; font-weight: 500; white-space: nowrap">재출력</button>
-<sc-if value="{{r.latest.done}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #15803D; font-weight: 500; white-space: nowrap">✓ eBay 반영됨 · {{r.latest.carrier}}</span></sc-if>
 <sc-if value="{{r.latest.notDone}}" hint-placeholder-val="{{ true }}"><button onClick="{{r.latest.push}}" style="border: 1px solid {{accent}}; background: #FFFFFF; color: #15803D; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap">{{r.latest.pushLabel}}</button></sc-if>
 </div>
+<sc-if value="{{r.latest.done}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 6px; font-size: 11px; color: #15803D; font-weight: 500; line-height: 1.4">✓ eBay 반영됨 · {{r.latest.carrier}}</div></sc-if>
 </div>
 <sc-if value="{{r.hasOld}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{r.toggleOld}}" aria-expanded="{{r.oldOpen}}" style="margin-top: 6px; width: 100%; display: flex; justify-content: space-between; align-items: center; border: 1px solid #E5E7EB; background: #F9FAFB; border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #374151">이전 송장 {{r.oldCount}}건<span>{{r.oldArrow}}</span></button>
