@@ -126,6 +126,9 @@ a { color: inherit; text-decoration: none; cursor: pointer; }
 .c .f { font-size: 12px; color: #9ca3af; display: flex; gap: 14px; align-items: center; position: relative; }
 .c .f button { color: #6b7280; font-size: 12px; }
 .c .f button.on { color: #15803d; font-weight: 700; }
+.c .clike { border: 1px solid #e5e7eb; border-radius: 999px; padding: 2px 10px; }
+.c .clike:hover { background: #f9fafb; }
+.c .clike.on { border-color: #86efac; background: #f0fdf4; }
 .picked { border: 1.5px solid #16a34a; border-radius: 8px; padding: 12px 16px 4px; margin: 8px 0 6px; background: #fbfefc; }
 .picked .lbl { color: #15803d; font-weight: 700; font-size: 12px; }
 .picked .c { border-top: none; padding-top: 4px; }
@@ -265,7 +268,7 @@ const LIKE_GOAL = 10;
 const TOP_TEXT = '탑셀러 · 월 매출 1,500만 원 이상 (매달 갱신)';
 const MEDAL = (w) => `<svg viewBox="0 0 17 19" style="width:${w}px;height:${Math.round(w * 19 / 17)}px; vertical-align:-3px"><path d="M4 0h3l2 5H6z" fill="#e03131"/><path d="M13 0h-3L8 5h3z" fill="#1c7ed6"/><circle cx="8.5" cy="12" r="6.3" fill="#f5b800" stroke="#c98f00" stroke-width="1.2"/><path d="M8.5 8.4l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#fff6cf"/></svg>`;
 function topBadge(withText) { return withText ? `<span style="display:inline-flex; gap:5px; align-items:center; font-weight:700; color:#8a5a00">${MEDAL(18)}탑셀러</span>` : `<span class="medal">${MEDAL(17)}</span>`; }
-const KEY = 'selvo-community-proto-v1-r7';
+const KEY = 'selvo-community-proto-v1-r8';
 const ME = 'me';
 
 function now() { return Date.now(); }
@@ -524,7 +527,8 @@ function commentBlock(c, p) {
   const replies = S.comments.filter(r => r.parent === c.id && !r.deleted).sort((a, b) => a.at - b.at);
   const body = hidden ? `<div class="hidden">신고가 접수되어 운영팀이 확인 중인 댓글입니다.</div>` : `
     <div class="h"><b>${esc(nick(c.author))}</b>${staffBadge(c.author)}${c.author === p.author ? '<span class="badge">작성자</span>' : ''}<span>${ago(c.at)}</span><span class="cm"><button class="more" onclick="toggleMenu(${c.id})">⋯</button>${openMenu === c.id ? menuPop('c', c.id, c.reports.includes(ME), mine) : ''}</span></div>
-    ${editC === c.id ? editBox(c) : `<div class="t">${esc(c.body)}</div>`}`;
+    ${editC === c.id ? editBox(c) : `<div class="t">${esc(c.body)}</div>`}
+    <div class="f"><button class="clike ${c.likes.includes(ME) ? 'on' : ''}" onclick="likeC(${c.id})">👍 좋아요 ${c.likes.length}</button></div>`;
   return `<div class="c">${body}</div>`;
 }
 function replyBlock(r, p) {
