@@ -325,7 +325,7 @@ class Component extends DCLogic {
         ];
         var dirty = fields.some(function (f) { return f.tag === '저장 전'; });
         var anyDone = o0.labels.some(function (l) { return l.ebay; });
-        var CARRIER = function (svc) { return /^eGS/.test(svc) ? '링커스' : /FedEx/.test(svc) ? 'FedEx' : /DHL/.test(svc) ? 'DHL' : /^Express/.test(svc) ? 'Express' : '우체국'; };
+        var CARRIER = function (svc) { return /^eGS/.test(svc) ? 'Rincos' : /FedEx/.test(svc) ? 'FedEx' : /DHL/.test(svc) ? 'DHL Express International' : 'Korea Post'; };
         var lab = function (l) { return { svc: l.svc, track: l.track, date: l.date.replace(/-/g, '.'), badge: BADGE[l.svc] || 'background: #F3F4F6; color: #374151',
           done: !!l.ebay, notDone: !l.ebay, carrier: CARRIER(l.svc), pushLabel: anyDone ? '+ eBay 추가 반영' : 'eBay 반영',
           push: function () { self.setState({ orders: s.orders.map(function (x) { return x.id !== o0.id ? x : Object.assign({}, x, { labels: x.labels.map(function (y) { return y.id === l.id ? Object.assign({}, y, { ebay: true }) : y; }) }); }) }); self.toast(anyDone ? 'eBay에 송장 번호를 추가했어요 (Add tracking · ' + CARRIER(l.svc) + ')' : 'eBay에 송장을 반영했어요 (' + CARRIER(l.svc) + ')'); } }; };
