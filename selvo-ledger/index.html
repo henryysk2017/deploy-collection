@@ -84,9 +84,17 @@ selvo
 </div>
 
 <sc-if value="{{isSent}}" hint-placeholder-val="{{ true }}">
-<div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 16px 18px">
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px">
-<div style="font-size: 13px; color: #4B5563"><b style="color: #111827">{{periodLabel}}</b> 결제 주문 {{periodCount}}건</div>
+<div style="background: #FFFFFF; border: 1px solid {{sumBorder}}; border-radius: 10px; overflow: hidden">
+<button onClick="{{toggleSum}}" aria-expanded="{{sumOpen}}" style="width: 100%; display: flex; align-items: center; gap: 14px; border: none; background: {{sumBarBg}}; padding: 13px 18px; text-align: left; cursor: pointer">
+<span style="width: 30px; height: 30px; flex: none; border-radius: 8px; background: #DCFCE7; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V8M8 11V5M11.5 11V3" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px; color: #111827">기간 순수익</b><span style="font-size: 12px; color: #6B7280">{{periodLabel}} · 결제 주문 {{periodCount}}건</span></span>
+<span style="margin-left: auto; display: flex; align-items: center; gap: 10px; white-space: nowrap">
+<sc-if value="{{sumClosed}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #6B7280">순수익</span><b style="font-size: 17px; {{sumValStyle}}">{{sumProfit}}</b><span style="font-size: 11px; font-weight: 700; color: #15803D; background: #DCFCE7; border-radius: 999px; padding: 2px 8px">{{sumMargin}}</span></sc-if>
+<span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; border: 1px solid #D1D5DB; background: #FFFFFF; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 500; color: #374151">{{sumToggleText}}<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style="transform: rotate({{sumRot}}deg)"><path d="M3.5 5.5L7 9l3.5-3.5" stroke="#6B7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+</span>
+</button>
+<sc-if value="{{sumOpen}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 18px 16px; border-top: 1px solid #F3F4F6">
+<div style="display: flex; justify-content: flex-end; margin: 10px 0">
 <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4B5563">
 <sc-if value="{{rateView}}" hint-placeholder-val="{{ true }}">적용 환율 <b style="color: #111827">{{rateLabel}}</b><button onClick="{{rateEdit}}" style="border: 1px solid #D1D5DB; background: #FFFFFF; border-radius: 6px; padding: 3px 8px; font-size: 12px">변경</button></sc-if>
 <sc-if value="{{rateEditing}}" hint-placeholder-val="{{ false }}">적용 환율 <input type="text" inputmode="numeric" aria-label="적용 환율" value="{{rateDraft}}" onChange="{{onRateDraft}}" style="width: 70px; border: 1px solid #D1D5DB; border-radius: 6px; padding: 4px 6px; font-size: 13px; text-align: right">원<button onClick="{{rateSave}}" style="border: none; background: {{accent}}; color: #FFFFFF; border-radius: 6px; padding: 4px 10px; font-size: 12px">저장</button><button onClick="{{rateCancel}}" style="border: 1px solid #D1D5DB; background: #FFFFFF; border-radius: 6px; padding: 4px 10px; font-size: 12px">취소</button></sc-if>
@@ -103,6 +111,7 @@ selvo
 </div>
 </sc-for>
 </div>
+</div></sc-if>
 </div>
 </sc-if>
 
@@ -365,6 +374,7 @@ class Component extends DCLogic {
         });
       });
     return {
+      sumOpen: !!s.sumOpen, sumClosed: !s.sumOpen, toggleSum: function () { self.setState({ sumOpen: !s.sumOpen, tip: null }); }, sumToggleText: s.sumOpen ? '접기' : '자세히', sumRot: s.sumOpen ? 180 : 0, sumBarBg: s.sumOpen ? '#FFFFFF' : '#FFFFFF', sumBorder: s.sumOpen ? '#BBF7D0' : '#E5E7EB', sumProfit: this.won(sumP), sumValStyle: sumP < 0 ? 'color: #B91C1C' : 'color: #15803D', sumMargin: '마진 ' + (sumS ? (sumP / sumS * 100).toFixed(1) : '0') + '%',
       accent: accent, tabs: tabs, chips: chips, flow: flow, rows: rows, noRows: rows.length === 0, isSent: s.tab === 'sent',
       periodLabel: rg[0].replace(/-/g, '.') + ' ~ ' + rg[1].replace(/-/g, '.'), periodCount: period.length,
       showCustom: s.range === 'custom', cFrom: s.cFrom || rg[0], cTo: s.cTo || rg[1],
