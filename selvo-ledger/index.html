@@ -92,14 +92,14 @@ selvo
 <sc-if value="{{rateEditing}}" hint-placeholder-val="{{ false }}">적용 환율 <input type="text" inputmode="numeric" aria-label="적용 환율" value="{{rateDraft}}" onChange="{{onRateDraft}}" style="width: 70px; border: 1px solid #D1D5DB; border-radius: 6px; padding: 4px 6px; font-size: 13px; text-align: right">원<button onClick="{{rateSave}}" style="border: none; background: {{accent}}; color: #FFFFFF; border-radius: 6px; padding: 4px 10px; font-size: 12px">저장</button><button onClick="{{rateCancel}}" style="border: 1px solid #D1D5DB; background: #FFFFFF; border-radius: 6px; padding: 4px 10px; font-size: 12px">취소</button></sc-if>
 </div>
 </div>
-<div style="display: flex; align-items: stretch">
+<div style="display: grid; grid-template-columns: 1fr 28px 1fr 28px 1.15fr; align-items: stretch; gap: 10px">
 <sc-for list="{{flow}}" as="fc" hint-placeholder-count="3">
-<sc-if value="{{fc.hasMinus}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 18px; color: #9CA3AF; font-size: 11px; text-align: center; white-space: nowrap; gap: 6px"><span style="width: 26px; height: 26px; border-radius: 999px; background: #F3F4F6; color: #6B7280; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>{{fc.minus}}</span></div></sc-if>
-<div style="flex: 1; min-width: 0; position: relative">
-<div style="font-size: 13px; color: #4B5563; font-weight: 500; display: flex; align-items: center; gap: 6px">{{fc.label}}<button onClick="{{fc.toggle}}" aria-label="설명 보기" style="border: 1px solid #9CA3AF; background: #FFFFFF; color: #4B5563; border-radius: 999px; width: 16px; height: 16px; font-size: 10px; padding: 0; line-height: 14px; flex: none">?</button></div>
-<sc-if value="{{fc.tipOpen}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 24px; left: 0; z-index: 5; width: 260px; background: #111827; color: #FFFFFF; font-size: 12px; line-height: 1.55; border-radius: 8px; padding: 10px 12px">{{fc.tip}}</div></sc-if>
-<div style="font-size: 24px; font-weight: 700; letter-spacing: -0.3px; margin-top: 8px; {{fc.valStyle}}">{{fc.value}}</div>
-<div style="font-size: 12px; color: #6B7280; margin-top: 4px; white-space: nowrap">{{fc.sub}}</div>
+<sc-if value="{{fc.hasOp}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: center"><span style="width: 28px; height: 28px; border-radius: 999px; background: #F3F4F6; color: #6B7280; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{fc.op}}</span></div></sc-if>
+<div style="position: relative; min-width: 0; border-radius: 10px; padding: 14px 16px; {{fc.boxStyle}}">
+<div style="font-size: 13px; color: #374151; font-weight: 500; display: flex; align-items: center; gap: 6px">{{fc.label}}<button onClick="{{fc.toggle}}" aria-label="설명 보기" style="border: 1px solid #9CA3AF; background: #FFFFFF; color: #4B5563; border-radius: 999px; width: 16px; height: 16px; font-size: 10px; padding: 0; line-height: 14px; flex: none">?</button><sc-if value="{{fc.hasBadge}}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; font-size: 11px; font-weight: 700; color: #15803D; background: #DCFCE7; border-radius: 999px; padding: 2px 8px">{{fc.badge}}</span></sc-if></div>
+<sc-if value="{{fc.tipOpen}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 38px; left: 16px; z-index: 5; width: 260px; background: #111827; color: #FFFFFF; font-size: 12px; line-height: 1.55; border-radius: 8px; padding: 10px 12px">{{fc.tip}}</div></sc-if>
+<div style="font-size: 24px; font-weight: 700; letter-spacing: -0.3px; margin-top: 6px; {{fc.valStyle}}">{{fc.value}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 12px; color: #6B7280"><sc-for list="{{fc.subs}}" as="sb" hint-placeholder-count="2"><span style="white-space: nowrap">{{sb.k}} <b style="font-weight: 500; color: #374151">{{sb.v}}</b></span></sc-for></div>
 </div>
 </sc-for>
 </div>
@@ -281,13 +281,14 @@ class Component extends DCLogic {
     var rg = this.rangeOf(s);
     var inTab = s.tab === 'wait' ? s.orders.filter(function (o) { return !o.labeled; }) : s.orders.filter(function (o) { return o.date >= rg[0] && o.date <= rg[1]; });
     var period = s.orders.filter(function (o) { return o.date >= rg[0] && o.date <= rg[1]; });
-    var sumS = 0, sumC = 0, sumP = 0, sumFix = 0, sumEst = 0;
-    period.forEach(function (o) { var c = calc(o); sumS += c.settle; sumC += c.cost + c.ship + c.duty; sumP += c.profit; if (c.est) sumEst += c.profit; else sumFix += c.profit; });
+    var sumS = 0, sumC = 0, sumP = 0, sumFix = 0, sumEst = 0, sCost = 0, sShip = 0, sDuty = 0;
+    period.forEach(function (o) { var c = calc(o); sumS += c.settle; sCost += c.cost; sShip += c.ship; sDuty += c.duty; sumC += c.cost + c.ship + c.duty; sumP += c.profit; if (c.est) sumEst += c.profit; else sumFix += c.profit; });
     var tipOf = function (id) { return { tipOpen: s.tip === id, toggle: function () { self.setState({ tip: s.tip === id ? null : id }); } }; };
+    var box = 'background: #F9FAFB; border: 1px solid #F3F4F6';
     var flow = [
-      Object.assign({ label: '주문 수익', value: this.won(sumS), sub: 'eBay에서 받는 금액', hasMinus: false, minus: '', valStyle: '', tip: '구매자 결제에서 eBay 수수료와 세금을 빼고 eBay에서 받는 금액을 더했습니다.' }, tipOf('f1')),
-      Object.assign({ label: '내 비용', value: this.won(sumC), sub: '원가 + 실제 배송비 + 관세', hasMinus: true, minus: '비용 빼기', valStyle: '', tip: '주문마다 넣은 원가, 실제로 낸 배송비, 관세를 더했습니다. 배송비를 아직 안 넣은 주문은 셀보 예상 배송비로 계산합니다.' }, tipOf('f2')),
-      Object.assign({ label: '순수익', value: this.won(sumP), sub: '확정 ' + this.won(sumFix) + ' · 예상 ' + this.won(sumEst), hasMinus: true, minus: '남은 금액', valStyle: sumP < 0 ? 'color: #B91C1C' : 'color: #15803D', tip: '주문 수익에서 내 비용을 뺀 금액입니다. 배송비나 관세를 아직 안 넣은 주문은 예상으로 따로 보여줍니다.' }, tipOf('f3'))];
+      Object.assign({ label: '주문 수익', value: this.won(sumS), subs: [{ k: 'eBay에서 받는 금액', v: '' }], hasOp: false, op: '', boxStyle: box, valStyle: '', hasBadge: false, badge: '', tip: '구매자 결제에서 eBay 수수료와 세금을 빼고 eBay에서 받는 금액을 더했습니다.' }, tipOf('f1')),
+      Object.assign({ label: '내 비용', value: this.won(sumC), subs: [{ k: '원가', v: this.won(sCost) }, { k: '배송비', v: this.won(sShip) }, { k: '관세', v: this.won(sDuty) }], hasOp: true, op: '−', boxStyle: box, valStyle: '', hasBadge: false, badge: '', tip: '주문마다 넣은 원가, 실제로 낸 배송비, 관세를 더했습니다. 배송비를 아직 안 넣은 주문은 셀보 예상 배송비로 계산합니다.' }, tipOf('f2')),
+      Object.assign({ label: '순수익', value: this.won(sumP), subs: [{ k: '확정', v: this.won(sumFix) }, { k: '예상', v: this.won(sumEst) }], hasOp: true, op: '=', boxStyle: sumP < 0 ? 'background: #FEF2F2; border: 1px solid #FECACA' : 'background: #F0FDF4; border: 1px solid #BBF7D0', valStyle: sumP < 0 ? 'color: #B91C1C' : 'color: #15803D', hasBadge: !!sumS, badge: '마진 ' + (sumS ? (sumP / sumS * 100).toFixed(1) : '0') + '%', tip: '주문 수익에서 내 비용을 뺀 금액입니다. 배송비나 관세를 아직 안 넣은 주문은 예상으로 따로 보여줍니다.' }, tipOf('f3'))];
     var q = (s.query || '').trim().toLowerCase();
     var match = function (o) {
       if (!q) return true;
