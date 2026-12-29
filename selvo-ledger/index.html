@@ -124,7 +124,6 @@ selvo
 <th scope="col">주문 상품</th>
 <th scope="col" style="width: 112px">구매자 선택 배송</th>
 <th scope="col" style="width: 330px">결제 금액</th>
-<th scope="col" style="width: 58px">중량</th>
 <th scope="col" style="width: 196px">송장번호</th>
 <th scope="col" style="width: 100px"></th>
 </tr></thead>
@@ -170,7 +169,6 @@ selvo
 <span style="display: inline-flex; align-items: center; gap: 6px"><span style="font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 7px; {{r.marginPill}}">마진 {{r.margin}}</span><b style="font-size: 14px; {{r.profitStyle}}">{{r.profit}}</b></span>
 </div>
 </td>
-<td style="color: #374151">{{r.weight}}</td>
 <td>
 <sc-if value="{{r.hasLabel}}" hint-placeholder-val="{{ true }}">
 <div style="border: 1px solid #E5E7EB; border-radius: 8px; padding: 10px 12px">
@@ -198,7 +196,7 @@ selvo
 <td><button style="border: 1px solid #D1D5DB; background: #FFFFFF; border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap">송장 작성</button></td>
 </tr>
 </sc-for>
-<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><tr><td colspan="9" style="text-align: center; color: #6B7280; padding: 40px">조건에 맞는 주문이 없습니다.</td></tr></sc-if>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><tr><td colspan="8" style="text-align: center; color: #6B7280; padding: 40px">조건에 맞는 주문이 없습니다.</td></tr></sc-if>
 </tbody>
 </table>
 </div>
