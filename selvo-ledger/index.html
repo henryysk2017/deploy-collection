@@ -140,11 +140,20 @@ selvo
 <span style="font-size: 12px; font-weight: 700; color: #15803D; display: inline-flex; align-items: center; gap: 4px; position: relative">주문 수익<button onClick="{{r.tipRev}}" aria-label="설명 보기" style="border: 1px solid #15803D; background: #FFFFFF; color: #15803D; border-radius: 999px; width: 15px; height: 15px; font-size: 10px; padding: 0; line-height: 13px">?</button><sc-if value="{{r.tipRevOpen}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 20px; left: 0; z-index: 5; width: max-content; background: #111827; color: #FFFFFF; font-size: 12px; font-weight: 400; line-height: 1.6; border-radius: 8px; padding: 8px 12px">구매자 결제 − eBay 수수료·세금<br>= eBay에서 받는 돈</span></sc-if></span>
 <span><span style="font-size: 11px; color: #6B7280; margin-right: 6px">{{r.revKrw}}</span><b style="color: #15803D; font-size: 14px">{{r.rev}}</b></span>
 </div>
-<div style="background: {{r.payBg}}; border: 1px solid #D1FAE5; border-radius: 8px; margin-top: 8px; padding: 7px 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px">
+<div style="background: {{r.payBg}}; border: 1px solid #D1FAE5; border-radius: 8px; margin-top: 8px; padding: 7px 8px">
+<sc-if value="{{r.multi}}" hint-placeholder-val="{{ false }}"><div style="margin-bottom: 7px; padding-bottom: 7px; border-bottom: 1px dashed #D1FAE5">
+<div style="display: flex; align-items: baseline; gap: 4px"><span style="font-size: 11px; font-weight: 500; color: #374151">원가</span><span style="font-size: 10px; color: #6B7280">옵션별 · 개당</span><span style="margin-left: auto; font-size: 11px; color: #374151">합계 <b>{{r.costSum}}</b></span></div>
+<sc-for list="{{r.opts}}" as="op" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 6px; margin-top: 4px">
+<span style="flex: 1; min-width: 0; font-size: 11px; color: #374151; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{op.name}} <span style="color: #6B7280">×{{op.qty}}</span> <span style="font-size: 10px; {{op.tagStyle}}">{{op.tag}}</span></span>
+<div style="display: flex; width: 132px; flex: none"><input type="text" inputmode="numeric" aria-label="{{op.name}} 원가" value="{{op.val}}" onChange="{{op.onInput}}" style="width: 100%; min-width: 0; border: 1px solid {{op.border}}; border-right: none; border-radius: 6px 0 0 6px; padding: 4px 5px; font-size: 12px; text-align: right; background: #FFFFFF"><button onClick="{{op.save}}" style="border: 1px solid {{op.border}}; border-radius: 0 6px 6px 0; padding: 0 6px; font-size: 11px; font-weight: 500; white-space: nowrap; flex: none; {{op.btnStyle}}">저장</button></div>
+</div></sc-for>
+</div></sc-if>
+<div style="display: grid; grid-template-columns: repeat({{r.gridN}}, 1fr); gap: 6px">
 <sc-for list="{{r.fields}}" as="f" hint-placeholder-count="3"><div style="min-width: 0">
 <div style="display: flex; align-items: baseline; gap: 4px; white-space: nowrap; overflow: hidden"><span style="font-size: 11px; font-weight: 500; color: #374151">{{f.label}}</span><span style="font-size: 10px; {{f.tagStyle}}">{{f.tag}}</span><sc-if value="{{f.showZero}}" hint-placeholder-val="{{ false }}"><button onClick="{{f.zero}}" style="border: none; background: none; padding: 0; font-size: 10px; color: #15803D; text-decoration: underline">0원</button></sc-if></div>
 <div style="display: flex; margin-top: 3px"><input type="text" inputmode="numeric" aria-label="{{f.label}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.onInput}}" style="width: 100%; min-width: 0; border: 1px solid {{f.border}}; border-right: none; border-radius: 6px 0 0 6px; padding: 4px 5px; font-size: 12px; text-align: right; background: #FFFFFF"><button onClick="{{f.save}}" style="border: 1px solid {{f.border}}; border-radius: 0 6px 6px 0; padding: 0 6px; font-size: 11px; font-weight: 500; white-space: nowrap; flex: none; {{f.btnStyle}}">저장</button></div>
 </div></sc-for>
+</div>
 </div>
 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 7px">
 <span style="font-size: 12px; font-weight: 700">순수익<sc-if value="{{r.isEst}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 400; font-size: 11px; color: #92400E; margin-left: 4px">예상 포함</span></sc-if></span>
@@ -273,7 +282,7 @@ class Component extends DCLogic {
     var dutyEst = function (o) { return o.cc === 'US' && o.svc !== 'eGS 스탠다드' ? Math.round(o.usd / 0.87 * R * 0.125 / 10) * 10 : 0; };
     var calc = function (o) {
       var settle = Math.round(o.usd * R);
-      var cost = o.cost != null ? o.cost : o.baseCost;
+      var cost = o.items.length > 1 ? o.items.reduce(function (t, x) { var u = (o.ic || {})[x.k]; return t + (u != null ? u : K[x.k].cost) * x.qty; }, 0) : (o.cost != null ? o.cost : o.baseCost);
       var shipIn = o.ship != null, ship = shipIn ? o.ship : (o.shipEst || 0);
       var dutyIn = o.duty != null, duty = dutyIn ? o.duty : dutyEst(o);
       return { settle: settle, cost: cost, ship: ship, duty: duty, profit: settle - cost - ship - duty, shipIn: shipIn, dutyIn: dutyIn, est: !shipIn || (!dutyIn && duty > 0) };
@@ -308,7 +317,7 @@ class Component extends DCLogic {
     inTab.filter(match).filter(function (o) { return s.svcF === '전체' || (o.labels[0] && o.labels[0].svc === s.svcF); })
       .sort(function (a, b) { return a.date < b.date ? 1 : -1; })
       .forEach(function (o0) {
-        var d = s.drafts[o0.id] || {}, saved = calc(o0), o = Object.assign({}, o0, d), c = calc(o);
+        var d = s.drafts[o0.id] || {}, saved = calc(o0), o = Object.assign({}, o0, d, { ic: Object.assign({}, o0.ic || {}, d.ic || {}) }), c = calc(o);
         var numOrNull = function (v) { var n = self.num(v); return n === '' ? null : Number(n); };
         var setD = function (k, v) { var D = Object.assign({}, s.drafts); D[o0.id] = Object.assign({}, d); D[o0.id][k] = v; self.setState({ drafts: D }); };
         var saveF = function (k) { if (!(k in d)) return; var D = Object.assign({}, s.drafts), rest = Object.assign({}, d); delete rest[k]; D[o0.id] = rest; var patch = {}; patch[k] = d[k]; if (k === 'ship') patch.shipFromLabel = false; self.setState({ drafts: D, orders: s.orders.map(function (x) { return x.id === o0.id ? Object.assign({}, x, patch) : x; }) }); self.toast('저장했어요.'); };
@@ -319,12 +328,19 @@ class Component extends DCLogic {
             save: function () { saveF(k); }, showZero: false, zero: function () {},
             onInput: function (e) { var v = numOrNull(e.target.value); setD(k, k === 'ship' ? v : (v == null ? 0 : v)); } }, extra || {});
         };
-        var fields = [
-          mkF('cost', '원가', String(c.cost), '', o.cost != null && o.cost !== o.baseCost ? '직접 입력' : '셀보 원가', 'color: #6B7280'),
-          mkF('ship', '실제 배송비', c.shipIn ? String(c.ship) : '', (o.shipEst || 0).toLocaleString('ko-KR'), c.shipIn ? (o.shipFromLabel && !('ship' in d) ? '송장 요금' : '입력함') : '예상', c.shipIn ? 'color: #6B7280' : 'color: #92400E'),
-          mkF('duty', '관세', String(c.duty), '', c.dutyIn ? '입력함' : (c.duty > 0 ? '예상 12.5%' : '없음'), 'color: #6B7280', { showZero: c.duty > 0, zero: function () { setD('duty', 0); } })
-        ];
-        var dirty = fields.some(function (f) { return f.tag === '저장 전'; });
+        var multi = o0.items.length > 1;
+        var fShip = mkF('ship', '실제 배송비', c.shipIn ? String(c.ship) : '', (o.shipEst || 0).toLocaleString('ko-KR'), c.shipIn ? (o.shipFromLabel && !('ship' in d) ? '송장 요금' : '입력함') : '예상', c.shipIn ? 'color: #6B7280' : 'color: #92400E');
+        var fDuty = mkF('duty', '관세', String(c.duty), '', c.dutyIn ? '입력함' : (c.duty > 0 ? '예상 12.5%' : '없음'), 'color: #6B7280', { showZero: c.duty > 0, zero: function () { setD('duty', 0); } });
+        var fields = multi ? [fShip, fDuty] : [mkF('cost', '원가', String(c.cost), '', o.cost != null && o.cost !== o.baseCost ? '직접 입력' : '셀보 원가', 'color: #6B7280'), fShip, fDuty];
+        var dic = d.ic || {}, sic = o0.ic || {};
+        var opts = multi ? o0.items.map(function (x) {
+          var p = K[x.k], saved = sic[x.k] != null ? sic[x.k] : p.cost, cur = dic[x.k] != null ? dic[x.k] : saved, dirty = dic[x.k] != null && dic[x.k] !== saved;
+          return { name: p.opt || p.title, qty: x.qty, val: String(cur), tag: dirty ? '저장 전' : (sic[x.k] != null && sic[x.k] !== p.cost ? '직접 입력' : '셀보 원가'), tagStyle: dirty ? 'color: #B45309; font-weight: 700' : 'color: #9CA3AF',
+            border: dirty ? '#F59E0B' : '#D1D5DB', btnStyle: dirty ? 'background: ' + accent + '; color: #FFFFFF; border-color: ' + accent : 'background: #F3F4F6; color: #9CA3AF',
+            onInput: function (e) { var v = numOrNull(e.target.value); var D = Object.assign({}, s.drafts); var nd = Object.assign({}, d); nd.ic = Object.assign({}, dic); nd.ic[x.k] = v == null ? 0 : v; D[o0.id] = nd; self.setState({ drafts: D }); },
+            save: function () { if (dic[x.k] == null) return; var D = Object.assign({}, s.drafts); var nd = Object.assign({}, d); nd.ic = Object.assign({}, dic); var v = nd.ic[x.k]; delete nd.ic[x.k]; D[o0.id] = nd; var nic = Object.assign({}, sic); nic[x.k] = v; self.setState({ drafts: D, orders: s.orders.map(function (y) { return y.id === o0.id ? Object.assign({}, y, { ic: nic }) : y; }) }); self.toast('저장했어요.'); } };
+        }) : [];
+        var dirty = fields.some(function (f) { return f.tag === '저장 전'; }) || opts.some(function (x) { return x.tag === '저장 전'; });
         var anyDone = o0.labels.some(function (l) { return l.ebay; });
         var CARRIER = function (svc) { return /^eGS/.test(svc) ? 'Rincos' : /FedEx/.test(svc) ? 'FedEx' : /DHL/.test(svc) ? 'DHL Express International' : 'Korea Post'; };
         var lab = function (l) { return { svc: l.svc, track: l.track, date: l.date.replace(/-/g, '.'), badge: BADGE[l.svc] || 'background: #F3F4F6; color: #374151',
@@ -337,7 +353,7 @@ class Component extends DCLogic {
           paid: self.usd(o.item + o.sh + o.tax), pItem: '$' + o.item.toFixed(2), pShip: '$' + o.sh.toFixed(2), pTax: '$' + o.tax.toFixed(2),
           rev: self.usd(o.usd), revKrw: '≈' + self.won(c.settle),
           tipRev: function () { self.setState({ tip: s.tip === 'r' + o0.id ? null : 'r' + o0.id }); }, tipRevOpen: s.tip === 'r' + o0.id,
-          fields: fields,
+          fields: fields, multi: multi, opts: opts, gridN: multi ? 2 : 3, costSum: self.won(c.cost),
           brkOpen: !!(s.brk || {})[o0.id], brkArrow: '', brkRot: (s.brk || {})[o0.id] ? 180 : 0, toggleBrk: function () { var M = Object.assign({}, s.brk || {}); M[o0.id] = !M[o0.id]; self.setState({ brk: M }); },
           profit: self.won(c.profit), profitStyle: c.profit < 0 ? 'color: #B91C1C' : 'color: #111827', margin: c.settle ? (c.profit / c.settle * 100).toFixed(1) + '%' : '-',
           isEst: c.est, dirty: dirty,
