@@ -142,7 +142,7 @@ selvo
 </div>
 <div style="background: {{r.payBg}}; border: 1px solid #D1FAE5; border-radius: 8px; margin-top: 8px; padding: 7px 8px">
 <sc-if value="{{r.multi}}" hint-placeholder-val="{{ false }}"><div style="margin-bottom: 7px; padding-bottom: 7px; border-bottom: 1px dashed #D1FAE5">
-<div style="display: flex; align-items: baseline; gap: 4px"><span style="font-size: 11px; font-weight: 500; color: #374151">원가</span><span style="font-size: 10px; color: #6B7280">옵션별 · 개당</span><span style="margin-left: auto; font-size: 11px; color: #374151">합계 <b>{{r.costSum}}</b></span></div>
+<div style="display: flex; align-items: baseline; gap: 4px"><span style="font-size: 11px; font-weight: 500; color: #374151">원가</span><span style="margin-left: auto; font-size: 11px; color: #374151">합계 <b>{{r.costSum}}</b></span></div>
 <sc-for list="{{r.opts}}" as="op" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 6px; margin-top: 4px">
 <span style="flex: 1; min-width: 0; font-size: 11px; color: #374151; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{op.name}} <span style="color: #6B7280">×{{op.qty}}</span> <span style="font-size: 10px; {{op.tagStyle}}">{{op.tag}}</span></span>
 <div style="display: flex; width: 132px; flex: none"><input type="text" inputmode="numeric" aria-label="{{op.name}} 원가" value="{{op.val}}" onChange="{{op.onInput}}" style="width: 100%; min-width: 0; border: 1px solid {{op.border}}; border-right: none; border-radius: 6px 0 0 6px; padding: 4px 5px; font-size: 12px; text-align: right; background: #FFFFFF"><button onClick="{{op.save}}" style="border: 1px solid {{op.border}}; border-radius: 0 6px 6px 0; padding: 0 6px; font-size: 11px; font-weight: 500; white-space: nowrap; flex: none; {{op.btnStyle}}">저장</button></div>
@@ -329,13 +329,13 @@ class Component extends DCLogic {
             onInput: function (e) { var v = numOrNull(e.target.value); setD(k, k === 'ship' ? v : (v == null ? 0 : v)); } }, extra || {});
         };
         var multi = o0.items.length > 1;
-        var fShip = mkF('ship', '실제 배송비', c.shipIn ? String(c.ship) : '', (o.shipEst || 0).toLocaleString('ko-KR'), c.shipIn ? (o.shipFromLabel && !('ship' in d) ? '송장 요금' : '입력함') : '예상', c.shipIn ? 'color: #6B7280' : 'color: #92400E');
-        var fDuty = mkF('duty', '관세', String(c.duty), '', c.dutyIn ? '입력함' : (c.duty > 0 ? '예상 12.5%' : '없음'), 'color: #6B7280', { showZero: c.duty > 0, zero: function () { setD('duty', 0); } });
-        var fields = multi ? [fShip, fDuty] : [mkF('cost', '원가', String(c.cost), '', o.cost != null && o.cost !== o.baseCost ? '직접 입력' : '셀보 원가', 'color: #6B7280'), fShip, fDuty];
+        var fShip = mkF('ship', '실제 배송비', c.shipIn ? String(c.ship) : '', (o.shipEst || 0).toLocaleString('ko-KR'), c.shipIn ? '' : '예상', 'color: #92400E');
+        var fDuty = mkF('duty', '관세', String(c.duty), '', !c.dutyIn && c.duty > 0 ? '예상' : '', 'color: #92400E', { showZero: c.duty > 0, zero: function () { setD('duty', 0); } });
+        var fields = multi ? [fShip, fDuty] : [mkF('cost', '원가', String(c.cost), '', '', 'color: #6B7280'), fShip, fDuty];
         var dic = d.ic || {}, sic = o0.ic || {};
         var opts = multi ? o0.items.map(function (x) {
           var p = K[x.k], saved = sic[x.k] != null ? sic[x.k] : p.cost, cur = dic[x.k] != null ? dic[x.k] : saved, dirty = dic[x.k] != null && dic[x.k] !== saved;
-          return { name: p.opt || p.title, qty: x.qty, val: String(cur), tag: dirty ? '저장 전' : (sic[x.k] != null && sic[x.k] !== p.cost ? '직접 입력' : '셀보 원가'), tagStyle: dirty ? 'color: #B45309; font-weight: 700' : 'color: #9CA3AF',
+          return { name: p.opt || p.title, qty: x.qty, val: String(cur), tag: dirty ? '저장 전' : '', tagStyle: dirty ? 'color: #B45309; font-weight: 700' : 'color: #9CA3AF',
             border: dirty ? '#F59E0B' : '#D1D5DB', btnStyle: dirty ? 'background: ' + accent + '; color: #FFFFFF; border-color: ' + accent : 'background: #F3F4F6; color: #9CA3AF',
             onInput: function (e) { var v = numOrNull(e.target.value); var D = Object.assign({}, s.drafts); var nd = Object.assign({}, d); nd.ic = Object.assign({}, dic); nd.ic[x.k] = v == null ? 0 : v; D[o0.id] = nd; self.setState({ drafts: D }); },
             save: function () { if (dic[x.k] == null) return; var D = Object.assign({}, s.drafts); var nd = Object.assign({}, d); nd.ic = Object.assign({}, dic); var v = nd.ic[x.k]; delete nd.ic[x.k]; D[o0.id] = nd; var nic = Object.assign({}, sic); nic[x.k] = v; self.setState({ drafts: D, orders: s.orders.map(function (y) { return y.id === o0.id ? Object.assign({}, y, { ic: nic }) : y; }) }); self.toast('저장했어요.'); } };
